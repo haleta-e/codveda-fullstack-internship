@@ -24,6 +24,11 @@ All technical specifications, architectural designs, data standards, and task-le
 | **Task 1: Environment Setup** | [`Level-1-Basic/Task-1-Environment-Setup/`](Level-1-Basic/Task-1-Environment-Setup/README.md) | Environment configuration guide, tool versions (Node.js v24, PostgreSQL 17, Git), and 10 verification screenshots. |
 | **Task 2: REST API Guide** | [`Level-1-Basic/Task-2-REST-API/`](Level-1-Basic/Task-2-REST-API/README.md) | Express REST API documentation, CRUD endpoints (`GET`, `POST`, `PUT`, `DELETE`), Postman test suite (15 tests), and error handling. |
 | **Task 3: Dynamic Frontend** | [`Level-1-Basic/Task-3-Frontend/`](Level-1-Basic/Task-3-Frontend/README.md) | Vanilla JavaScript SPA guide, CSS design tokens, Night Mode system, 3D card tilt, modals, and submission workflows. |
+| **Level 2 Milestone Report** | [`Level-2-Intermediate/Level-2-Report.md`](Level-2-Intermediate/Level-2-Report.md) | Level 2 milestone report covering React frontend, JWT authentication, bcrypt, role-based authorization, and database expansion. |
+| **Level 2 Development Plan** | [`Level-2-Intermediate/LEVEL_2_DEVELOPMENT_PLAN.md`](Level-2-Intermediate/LEVEL_2_DEVELOPMENT_PLAN.md) | Iterative development plan with 4 iterations, official task objectives, and acceptance checklist. |
+| **Task 1: React Frontend** | [`Level-2-Intermediate/Task-1-React-Frontend/`](Level-2-Intermediate/Task-1-React-Frontend/README.md) | React component architecture, Vite setup, API service layer, state management, and reusable component specs. |
+| **Task 2: Authentication** | [`Level-2-Intermediate/Task-2-Authentication/`](Level-2-Intermediate/Task-2-Authentication/README.md) | bcrypt password hashing, JWT issuance, `authenticate` and `authorize` middleware, and React AuthContext integration. |
+| **Task 3: Database Integration** | [`Level-2-Intermediate/Task-3-Database-Integration/`](Level-2-Intermediate/Task-3-Database-Integration/README.md) | `users` table schema, FK relationships, B-Tree index design, migration scripts, and ORM decision rationale. |
 
 ---
 
@@ -144,7 +149,25 @@ Codveda-Internship/
 │       ├── index.html                             # Single-Page Application Layout
 │       └── README.md                              # Task 3 Execution Guide
 │
-├── Level-2-Intermediate/                          # Reserved for Level 2 Milestone Work
+├── Level-2-Intermediate/                          # Level 2 Milestone Deliverables
+│   ├── Level-2-Report.md                          # Comprehensive Level 2 Milestone Report
+│   ├── LEVEL_2_DEVELOPMENT_PLAN.md                # Iterative Development Plan
+│   │
+│   ├── Task-1-React-Frontend/                     # Task 1: React Component-Based Frontend
+│   │   ├── documentation/
+│   │   │   └── REACT_FRONTEND_DOCUMENTATION.md    # Component Architecture & API Integration
+│   │   └── README.md                              # Task 1 Summary Guide
+│   │
+│   ├── Task-2-Authentication/                     # Task 2: JWT Auth & Role-Based Authorization
+│   │   ├── documentation/
+│   │   │   └── AUTHENTICATION_DOCUMENTATION.md    # bcrypt, JWT, Middleware & Security Docs
+│   │   └── README.md                              # Task 2 Summary Guide
+│   │
+│   └── Task-3-Database-Integration/               # Task 3: Relational DB Expansion
+│       ├── documentation/
+│       │   └── DATABASE_INTEGRATION_DOCUMENTATION.md # Schema, Relationships & Index Design
+│       └── README.md                              # Task 3 Summary Guide
+│
 ├── Level-3-Advanced/                              # Reserved for Level 3 Milestone Work
 └── README.md                                      # Main Project Entrypoint (This File)
 ```
@@ -279,4 +302,5 @@ The backend includes an automated test suite containing 15 test scenarios:
 * **GitHub Profile:** [@haleta-e](https://github.com/haleta-e)
 * **GitHub Repository:** [https://github.com/haleta-e/codveda-fullstack-internship](https://github.com/haleta-e/codveda-fullstack-internship)
 * **Internship Program:** Codveda Full-Stack Development Internship
-* **Current Milestone:** Level 1 (Basic) — **100% Completed**
+* **Current Milestone:** Level 2 (Intermediate) — **In Progress**
+* **Previous Milestone:** Level 1 (Basic) — **100% Completed**
