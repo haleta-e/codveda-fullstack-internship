@@ -5,9 +5,9 @@ const {
   saveOpportunity,
   unsaveOpportunity,
 } = require('../controllers/savedController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorizeRoles } = require('../middleware/auth');
 
-router.use(authenticate);
+router.use(authenticate, authorizeRoles('student', 'admin'));
 router.get('/', getSavedOpportunities);
 router.post('/', saveOpportunity);
 router.delete('/:opportunityId', unsaveOpportunity);

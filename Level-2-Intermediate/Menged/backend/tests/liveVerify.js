@@ -70,6 +70,24 @@ const runLiveVerification = async () => {
     });
     assert.equal(forbiddenAdmin.status, 403);
 
+    // Strict Opportunity Provider RBAC check: can view/submit submissions, blocked from student workspace
+    const providerLogin = await requestJson(baseUrl, '/api/auth/login', {
+      method: 'POST',
+      body: { email: 'provider@menged.et', password: 'MengedDemo123!' },
+    });
+    assert.equal(providerLogin.status, 200);
+    const providerCookie = providerLogin.setCookie.split(';')[0];
+
+    const providerMine = await requestJson(baseUrl, '/api/submissions/mine', { cookie: providerCookie });
+    assert.equal(providerMine.status, 200);
+
+    const providerBlockedApps = await requestJson(baseUrl, '/api/applications', { cookie: providerCookie });
+    assert.equal(providerBlockedApps.status, 403);
+    const providerBlockedSaved = await requestJson(baseUrl, '/api/saved-opportunities', { cookie: providerCookie });
+    assert.equal(providerBlockedSaved.status, 403);
+    const providerBlockedProfile = await requestJson(baseUrl, '/api/users/profile', { cookie: providerCookie });
+    assert.equal(providerBlockedProfile.status, 403);
+
     // Public suggestion
     const suggest = await requestJson(baseUrl, '/api/submissions/suggest', {
       method: 'POST',

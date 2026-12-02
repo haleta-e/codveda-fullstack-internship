@@ -7,9 +7,9 @@ const {
   deleteApplication,
   getMyApplicationAnalytics,
 } = require('../controllers/applicationController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorizeRoles } = require('../middleware/auth');
 
-router.use(authenticate);
+router.use(authenticate, authorizeRoles('student', 'admin'));
 router.get('/analytics', getMyApplicationAnalytics);
 router.get('/', getMyApplications);
 router.post('/', upsertApplication);
