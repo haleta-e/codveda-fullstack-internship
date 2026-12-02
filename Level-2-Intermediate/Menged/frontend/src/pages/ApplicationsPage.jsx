@@ -1,25 +1,20 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Trash2, CheckCircle2 } from 'lucide-react';
+import { Clock, Trash2, CheckCircle2, BarChart3, XCircle } from 'lucide-react';
 import { applicationService } from '../services/api';
 import { useToast } from '../context/ToastContext';
-import { ApplicationAnalyticsPanel } from '../components/dashboard/ApplicationAnalyticsPanel';
 import { StatusBadge } from '../components/common/StatusBadge';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { EmptyState } from '../components/common/EmptyState';
 
-const ALL_STATUSES = [
-  'Interested',
-  'Preparing',
-  'Applied',
-  'Assessment',
-  'Interview',
-  'Accepted',
-  'Rejected',
-  'Withdrawn',
-];
+const PIPELINE_STEPS = ['Interested', 'Preparing', 'Applied', 'Assessment', 'Interview', 'Accepted'];
+const ALL_STATUSES = [...PIPELINE_STEPS, 'Rejected', 'Withdrawn'];
 
+/**
+ * Application Tracker Page.
+ * Every started or interested opportunity displays its own interactive step-by-step progress bar.
+ */
 export function ApplicationsPage() {
   const { showToast } = useToast();
   const [applications, setApplications] = useState([]);
@@ -66,17 +61,20 @@ export function ApplicationsPage() {
   };
 
   return (
-    <div className="container section" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div>
-        <span className="badge badge-emerald">Personal Career Pipeline</span>
-        <h1 style={{ marginTop: '0.35rem', marginBottom: '0.35rem' }}>Application Tracker & Analytics</h1>
-        <p style={{ color: 'var(--text-muted)' }}>
-          Track every stage from Interested to Accepted, maintain personal notes, and inspect your progress over time.
-        </p>
-      </div>
+    <div className="container section" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <span className="badge badge-emerald">Per-Opportunity Step Tracker</span>
+          <h1 style={{ marginTop: '0.35rem', marginBottom: '0.3rem' }}>Application Tracker</h1>
+          <p style={{ color: 'var(--text-muted)' }}>
+            Click any step on a tracked opportunity to update its stage, notes, and dates.
+          </p>
+        </div>
 
-      {/* Analytics + Time-Perspective Charts */}
-      <ApplicationAnalyticsPanel />
+        <Link to="/analytics" className="btn btn-primary btn-sm">
+          <BarChart3 size={15} /> View Outcome & Time Analytics
+        </Link>
+      </div>
 
       {/* Filter Pills */}
       <div className="pill-row">
@@ -101,23 +99,25 @@ export function ApplicationsPage() {
         <ErrorMessage message={error} onRetry={loadApplications} />
       ) : applications.length === 0 ? (
         <EmptyState
-          title="No tracked applications in this view"
-          description="Open any opportunity and click 'Track Application' to start monitoring your stages and analytics."
+          title="No tracked opportunities yet"
+          description="Open any opportunity and click 'Track Application' to start its step-by-step progress tracker."
           action={<Link to="/opportunities" className="btn btn-primary btn-sm">Find Opportunities</Link>}
         />
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
           {applications.map((app) => {
-            const currentStageIdx = ALL_STATUSES.indexOf(app.status);
+            const currentStepIdx = PIPELINE_STEPS.indexOf(app.status);
+            const isClosedNegative = app.status === 'Rejected' || app.status === 'Withdrawn';
+
             return (
               <div key={app.id} className="card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '0.9rem' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '1rem', marginBottom: '1rem' }}>
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.35rem' }}>
                       <StatusBadge status={app.status} />
                       <span className="badge badge-neutral">{app.type}</span>
                     </div>
-                    <h3 style={{ fontSize: '1.1rem' }}>
+                    <h3 style={{ fontSize: '1.12rem' }}>
                       <Link to={`/opportunities/${app.opportunity_id}`}>{app.opportunity_title}</Link>
                     </h3>
                     <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
@@ -126,36 +126,71 @@ export function ApplicationsPage() {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <select
-                      aria-label={`Status for ${app.opportunity_title}`}
-                      className="form-select"
-                      style={{ width: 'auto' }}
-                      value={app.status}
-                      onChange={(e) => handleUpdate(app.id, { status: e.target.value })}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${app.status === 'Rejected' ? 'btn-danger' : 'btn-outline'}`}
+                      onClick={() => handleUpdate(app.id, { status: 'Rejected' })}
                     >
-                      {ALL_STATUSES.map((st) => (
-                        <option key={st} value={st}>{st}</option>
-                      ))}
-                    </select>
-                    <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(app.id)} title="Remove">
+                      <XCircle size={14} /> Rejected
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn btn-sm ${app.status === 'Withdrawn' ? 'btn-gold' : 'btn-outline'}`}
+                      onClick={() => handleUpdate(app.id, { status: 'Withdrawn' })}
+                    >
+                      Withdrawn
+                    </button>
+                    <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDelete(app.id)} title="Remove from tracker">
                       <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
 
-                {/* Visual Progress Timeline */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBottom: '1rem' }}>
-                  {ALL_STATUSES.slice(0, 6).map((stage, idx) => {
-                    const reached = currentStageIdx >= idx && app.status !== 'Rejected' && app.status !== 'Withdrawn';
+                {/* Per-Opportunity Interactive Step Progress Bar */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(115px, 1fr))',
+                    gap: '0.5rem',
+                    marginBottom: '1rem',
+                  }}
+                >
+                  {PIPELINE_STEPS.map((step, idx) => {
+                    const isCurrent = app.status === step;
+                    const isDone = !isClosedNegative && currentStepIdx >= idx;
                     return (
-                      <span
-                        key={stage}
-                        className={`badge ${reached ? 'badge-emerald' : 'badge-neutral'}`}
-                        style={{ opacity: reached ? 1 : 0.65 }}
+                      <button
+                        key={step}
+                        type="button"
+                        onClick={() => handleUpdate(app.id, { status: step })}
+                        style={{
+                          padding: '0.55rem 0.65rem',
+                          borderRadius: 'var(--radius-sm)',
+                          border: `1.5px solid ${
+                            isCurrent
+                              ? 'var(--color-vibrant-emerald)'
+                              : isDone
+                              ? 'var(--color-vibrant-emerald)'
+                              : 'var(--card-border)'
+                          }`,
+                          background: isCurrent
+                            ? 'var(--color-vibrant-emerald)'
+                            : isDone
+                            ? 'var(--success-bg)'
+                            : 'var(--bg-page)',
+                          color: isCurrent ? '#ffffff' : isDone ? 'var(--success-text)' : 'var(--text-muted)',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          fontSize: '0.82rem',
+                          fontWeight: 600,
+                        }}
                       >
-                        {reached && <CheckCircle2 size={11} />} {stage}
-                      </span>
+                        <span>{idx + 1}. {step}</span>
+                        {isDone && <CheckCircle2 size={14} />}
+                      </button>
                     );
                   })}
                 </div>

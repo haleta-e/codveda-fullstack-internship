@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
+import { DocumentVaultPlaceholder } from '../components/dashboard/DocumentVaultPlaceholder';
 
 export function ProfilePage() {
   const { refreshUser } = useAuth();
@@ -171,6 +172,10 @@ export function ProfilePage() {
           <Save size={16} /> {saving ? 'Saving...' : 'Save Profile'}
         </button>
       </form>
+
+      <div style={{ marginTop: '1.5rem' }}>
+        <DocumentVaultPlaceholder cvUrl={form.cv_url} portfolioUrl={form.portfolio_url} />
+      </div>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function OpportunityDetailsPage() {
         const res = await opportunityService.getById(id);
         if (active) setOpportunity(res.data);
 
-        if (user) {
+        if (user && user.role === 'student') {
           const [savedRes, appsRes] = await Promise.all([savedService.list(), applicationService.list()]);
           if (active) {
             setIsSaved((savedRes.data || []).some((s) => s.id === Number(id)));
@@ -111,21 +111,23 @@ export function OpportunityDetailsPage() {
             {opportunity.is_expired && <span className="badge badge-danger">Expired</span>}
           </div>
 
-          <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-            <button type="button" className="btn btn-outline btn-sm" onClick={handleToggleSave}>
-              <Bookmark size={15} fill={isSaved ? 'currentColor' : 'none'} />
-              {isSaved ? 'Saved' : 'Save Opportunity'}
-            </button>
-            {tracked ? (
-              <Link to="/applications" className="btn btn-gold btn-sm">
-                <ClipboardCheck size={15} /> Tracked: {tracked.status}
-              </Link>
-            ) : (
-              <button type="button" className="btn btn-primary btn-sm" onClick={() => handleTrackApplication('Interested')}>
-                <ClipboardCheck size={15} /> Track Application
+          {(!user || user.role === 'student') && (
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={handleToggleSave}>
+                <Bookmark size={15} fill={isSaved ? 'currentColor' : 'none'} />
+                {isSaved ? 'Saved' : 'Save Opportunity'}
               </button>
-            )}
-          </div>
+              {tracked ? (
+                <Link to="/applications" className="btn btn-gold btn-sm">
+                  <ClipboardCheck size={15} /> Tracked: {tracked.status}
+                </Link>
+              ) : (
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => handleTrackApplication('Interested')}>
+                  <ClipboardCheck size={15} /> Track Application
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <h1 style={{ marginBottom: '0.65rem' }}>{opportunity.title}</h1>
