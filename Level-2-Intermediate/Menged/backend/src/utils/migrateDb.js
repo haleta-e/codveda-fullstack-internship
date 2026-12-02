@@ -59,7 +59,8 @@ const migrateDb = async () => {
       await db.query(schemaSql);
     }
 
-    console.log('Applying seed.sql...');
+    console.log('Cleaning any legacy placeholder URLs and applying seed.sql...');
+    await db.query(`DELETE FROM opportunities WHERE source_url LIKE '%example.com%' OR application_url LIKE '%example.com%';`);
     const seedSql = fs.readFileSync(path.join(DB_DIR, 'seed.sql'), 'utf8');
     await db.query(seedSql);
 

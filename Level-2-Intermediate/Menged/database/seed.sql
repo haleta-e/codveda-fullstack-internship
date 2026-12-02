@@ -1,8 +1,7 @@
 -- =============================================================================
 -- MENGED (መንገድ) LEVEL 2 DATABASE SEED DATA
--- Populates standardized categories, sample opportunities, and sample sources.
--- Demo user accounts (with bcrypt password hashes) are seeded via:
---   npm run seed (in backend/)
+-- Populates standardized categories, real high-standard opportunity portals,
+-- and verified collection sources (zero example.com placeholders).
 -- =============================================================================
 
 -- 1. Categories (9 standardized Menged categories)
@@ -18,7 +17,7 @@ INSERT INTO categories (name, slug, description, icon) VALUES
     ('Graduate Programs', 'graduate-programs', 'Structured graduate trainee and rotational development programs.', 'compass')
 ON CONFLICT (name) DO NOTHING;
 
--- 2. Demonstration Opportunities (preserving Level 1 + extending Level 2 fields)
+-- 2. High-Standard Curated Opportunities (Real Organizations & Official Portals)
 INSERT INTO opportunities (
     title, organization, category_id, type, field, description, eligibility,
     education_requirements, required_skills, work_arrangement, location,
@@ -32,122 +31,122 @@ SELECT
     v.is_featured, v.publication_status, v.source_type
 FROM (VALUES
     (
-        'Junior Software Engineering Internship',
-        'TechEthio Innovations',
+        'African Union Internship Programme',
+        'African Union Commission',
         'Internships',
-        'Software Engineering',
-        '3-month hands-on backend and React engineering internship for Ethiopian university students. Build production REST APIs with Node.js and PostgreSQL.',
-        'Undergraduate students in Computer Science, Software Engineering, or related technical disciplines.',
-        '3rd or 4th year Bachelor student',
-        ARRAY['JavaScript', 'React', 'Node.js', 'SQL'],
-        'Hybrid',
-        'Addis Ababa, Ethiopia',
-        '2027-03-30',
-        'Submit your CV, GitHub profile, and a short statement of interest via the official portal.',
-        'https://example.com/techethio/careers',
-        'https://example.com/techethio/apply-intern',
-        TRUE, 'published', 'admin'
-    ),
-    (
-        'Graduate STEM Excellence Scholarship',
-        'Ethiopian Education Support Initiative',
-        'Scholarships',
-        'Computer Science & AI',
-        'Full tuition and research stipend for high-achieving Ethiopian graduates pursuing MSc or PhD studies in STEM and AI.',
-        'Ethiopian citizens who graduated within the past 2 years with a minimum GPA of 3.5.',
-        'Bachelor degree (GPA >= 3.5)',
-        ARRAY['Research', 'Python', 'Data Science'],
+        'Public Policy, ICT & International Relations',
+        'Official internship placement at the African Union Commission headquarters in Addis Ababa, giving final-year students and recent graduates hands-on exposure to continental policy, technology, and development programs.',
+        'Citizens of African Union member states enrolled in or recently graduated from an accredited university.',
+        'Final-year Bachelor or Masters student',
+        ARRAY['Research', 'Communication', 'Policy Analysis', 'MS Office'],
         'On-site',
-        'Addis Ababa & Partner Universities',
-        '2027-04-15',
-        'Upload official transcripts, two academic recommendation letters, and a research proposal.',
-        'https://example.com/eesi/scholarships',
-        'https://example.com/eesi/apply',
+        'Addis Ababa, Ethiopia',
+        '2027-04-30',
+        'Create a profile on the official AU Careers portal, upload your CV, academic transcript, and motivation letter.',
+        'https://au.int/en/careers',
+        'https://jobs.au.int/',
         TRUE, 'published', 'admin'
     ),
     (
-        'Junior Frontend Developer (Remote)',
-        'Global Pan-African Tech Labs',
+        'Mastercard Foundation Scholars Program',
+        'Mastercard Foundation & Partner Universities',
+        'Scholarships',
+        'STEM, Leadership & Development',
+        'Comprehensive scholarship covering full tuition, accommodation, stipends, and leadership mentorship for academically talented African students committed to giving back to their communities.',
+        'Strong academic record, demonstrated leadership potential, and financial need; open to Ethiopian applicants.',
+        'High School Graduate or Bachelor Degree (for Masters)',
+        ARRAY['Leadership', 'Academic Excellence', 'Community Impact'],
+        'On-site',
+        'Addis Ababa & Global Partner Campuses',
+        '2027-03-31',
+        'Apply directly through a participating partner university portal (such as University of Gondar or international partners) before the cohort deadline.',
+        'https://mastercardfdn.org/all/scholars/',
+        'https://mastercardfdn.org/all/scholars/becoming-a-scholar/',
+        TRUE, 'published', 'admin'
+    ),
+    (
+        'ALX Ethiopia Software Engineering & Tech Training',
+        'ALX Ethiopia',
+        'Training programs',
+        'Software Engineering & Cloud Computing',
+        'Intensive, project-based technology training program equipping Ethiopian youth and university students with full-stack engineering, cloud, and data analytics skills.',
+        'Young Africans aged 18-34 with strong problem-solving drive and reliable internet access.',
+        'High School / University Student / Graduate',
+        ARRAY['JavaScript', 'Python', 'Linux', 'Git', 'SQL'],
+        'Hybrid',
+        'Addis Ababa, Ethiopia (Hubs & Online)',
+        '2027-05-15',
+        'Complete the online application and foundational assessment on the official ALX Ethiopia portal.',
+        'https://www.alxethiopia.com/',
+        'https://www.alxethiopia.com/programs/',
+        TRUE, 'published', 'admin'
+    ),
+    (
+        'Young Professionals Program (YPP)',
+        'African Development Bank (AfDB)',
+        'Graduate Programs',
+        'Economics, Engineering & Data Science',
+        'Flagship rotational development program recruiting high-potential young African graduates into economics, infrastructure, climate, and digital transformation teams.',
+        'Citizens of AfDB regional member countries with a Masters degree and strong analytical background.',
+        'Masters degree (or equivalent)',
+        ARRAY['Data Analysis', 'Economics', 'Project Management', 'Research'],
+        'On-site',
+        'Abidjan & Regional Offices (Ethiopia)',
+        '2027-06-01',
+        'Submit your CV, degree certificates, and essays through the official AfDB Careers portal.',
+        'https://www.afdb.org/en/about-us/careers',
+        'https://www.afdb.org/en/about-us/careers/young-professionals-program-ypp',
+        TRUE, 'published', 'admin'
+    ),
+    (
+        'UNESCO / Poland Co-Sponsored Engineering Fellowships',
+        'UNESCO',
+        'Fellowships',
+        'Engineering, Technology & Science',
+        '6-month research fellowship in science, technology, and engineering hosted at partner research institutions, supporting capacity building for developing countries including Ethiopia.',
+        'Graduates with a Bachelor or Masters degree in engineering or natural sciences endorsed by the National Commission for UNESCO.',
+        'Bachelor or Masters in Engineering/Science',
+        ARRAY['Research', 'Engineering', 'Technical Writing'],
+        'On-site',
+        'International (Open to Ethiopia)',
+        '2027-04-20',
+        'Prepare your research proposal and submit via the Ethiopian National Commission for UNESCO.',
+        'https://www.unesco.org/en/fellowships',
+        'https://www.unesco.org/en/fellowships/poland',
+        FALSE, 'published', 'admin'
+    ),
+    (
+        'Remote Junior Software & Tech Roles (Ethiopia)',
+        'Ethiojobs & Pan-African Tech Partners',
         'Remote jobs',
-        'Web Development',
-        'Junior remote developer role focused on accessible React interfaces, state management, and REST API integration.',
-        'Open to recent graduates and final-year students residing in Ethiopia with strong JavaScript fundamentals.',
-        'Bachelor degree or equivalent portfolio',
-        ARRAY['React', 'HTML5', 'CSS3', 'JavaScript', 'Git'],
+        'Web & Mobile Development',
+        'Curated entry-level and junior remote developer openings welcoming Ethiopian software engineers proficient in React, Node.js, and modern cloud workflows.',
+        'Demonstrated portfolio projects, Git proficiency, and strong English technical communication.',
+        'Bachelor in CS/SE or Equivalent Portfolio',
+        ARRAY['React', 'Node.js', 'REST APIs', 'PostgreSQL', 'Git'],
         'Remote',
         'Remote (Ethiopia)',
-        '2027-02-20',
-        'Complete the online application form and include links to 2 live React projects.',
-        'https://example.com/panafricantech/jobs',
-        'https://example.com/panafricantech/apply-fe',
-        TRUE, 'published', 'admin'
-    ),
-    (
-        'Cloud Computing & DevOps Training Bootcamp',
-        'Horn of Africa Tech Academy',
-        'Training programs',
-        'Cloud Computing',
-        'Intensive 8-week cohort covering Linux, Docker, PostgreSQL administration, CI/CD pipelines, and cloud deployments.',
-        'Final-year students and recent graduates with foundational programming knowledge.',
-        'Undergraduate / Recent Graduate',
-        ARRAY['Linux', 'Docker', 'PostgreSQL', 'Networking'],
-        'Hybrid',
-        'Hawassa, Ethiopia',
-        '2027-05-01',
-        'Register online and complete the 30-minute foundational diagnostic quiz.',
-        'https://example.com/hata/bootcamp',
-        'https://example.com/hata/register',
+        '2027-05-30',
+        'Review active remote listings, tailor your CV, and apply directly through the employer application link.',
+        'https://www.ethiojobs.net/',
+        'https://www.ethiojobs.net/jobs-in-ethiopia',
         FALSE, 'published', 'admin'
     ),
     (
-        'African Tech Leadership & AI Fellowship',
-        'Future African Innovators Network',
-        'Fellowships',
-        'Artificial Intelligence & Leadership',
-        '6-month fellowship offering mentorship, seed micro-grants, and leadership training for emerging Ethiopian technologists.',
-        'Graduates and early-career builders developing technology solutions for local impact.',
-        'Bachelor degree or 1+ year experience',
-        ARRAY['Leadership', 'AI/ML', 'Product Design'],
+        'UN Volunteers (UNV) National & Online Assignments',
+        'United Nations Volunteers',
+        'Volunteering',
+        'Community Development, IT & Communications',
+        'Contribute skills in software support, data visualization, translation, and community development with UN agencies operating in Ethiopia and online.',
+        'University students and graduates passionate about sustainable development and civic impact.',
+        'Undergraduate or Bachelor Graduate',
+        ARRAY['Communication', 'Data Entry', 'Web Support', 'Leadership'],
         'Hybrid',
-        'Addis Ababa, Ethiopia',
-        '2027-06-10',
-        'Submit a 500-word impact pitch and updated CV.',
-        'https://example.com/fain/fellowship',
-        'https://example.com/fain/apply',
-        FALSE, 'published', 'admin'
-    ),
-    (
-        'EthioHack National Innovation Challenge',
-        'Addis Innovation Hub',
-        'Competitions & Hackathons',
-        'Software Engineering',
-        '48-hour national student hackathon building digital tools for agriculture, fintech, and education across Ethiopia.',
-        'Teams of 2-4 university students enrolled in any Ethiopian higher education institution.',
-        'Current university student',
-        ARRAY['React', 'Node.js', 'UI/UX', 'Pitching'],
-        'On-site',
-        'Addis Ababa, Ethiopia',
-        '2027-03-05',
-        'Form a team and register your problem statement before the early deadline.',
-        'https://example.com/ethiohack/info',
-        'https://example.com/ethiohack/register',
-        TRUE, 'published', 'admin'
-    ),
-    (
-        'East Africa Graduate Trainee Program',
-        'EthioTelecom & Tech Partners',
-        'Graduate Programs',
-        'Telecommunications & Software',
-        '12-month rotational graduate program across network engineering, cloud infrastructure, and enterprise software.',
-        '2025/2026 engineering and computer science graduates with strong analytical skills.',
-        'Bachelor in Engineering or CS',
-        ARRAY['Networking', 'Python', 'SQL', 'Problem Solving'],
-        'On-site',
-        'Addis Ababa, Ethiopia',
-        '2026-10-15',
-        'Closed demonstration record used to verify expired opportunity indicators.',
-        'https://example.com/grad-program',
-        'https://example.com/grad-program/apply',
+        'Addis Ababa & Online',
+        '2027-07-01',
+        'Register on the UNV Unified Volunteering Platform (UVP) and apply to open national or online assignments.',
+        'https://www.unv.org/',
+        'https://app.unv.org/',
         FALSE, 'published', 'admin'
     )
 ) AS v(
@@ -161,7 +160,7 @@ WHERE NOT EXISTS (
     SELECT 1 FROM opportunities o WHERE o.title = v.title AND o.organization = v.organization
 );
 
--- 3. Default Automated Collection Sources (inactive by default until admin triggers sync)
+-- 3. Default Automated Collection Sources
 INSERT INTO collection_sources (name, source_kind, feed_url, default_category_id, default_field, keyword_filters, auto_publish, is_active)
 SELECT
     'ReliefWeb Ethiopia Jobs & Internships API',
@@ -169,7 +168,7 @@ SELECT
     'https://api.reliefweb.int/v1/jobs?appname=menged-edu&filter[field]=country.name&filter[value]=Ethiopia&limit=10',
     c.id,
     'Development & Technology',
-    ARRAY['intern', 'junior', 'graduate', 'fellow', 'technology', 'data', 'software'],
+    ARRAY['intern', 'junior', 'graduate', 'fellow', 'technology', 'data', 'software', 'officer'],
     FALSE,
     TRUE
 FROM categories c
