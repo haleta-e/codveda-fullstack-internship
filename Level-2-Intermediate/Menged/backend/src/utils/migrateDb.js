@@ -10,6 +10,10 @@ const DB_DIR = path.resolve(__dirname, '../../../database');
  * Ensures the target database exists before running schema/migration scripts.
  */
 const ensureDatabaseExists = async () => {
+  if (process.env.DATABASE_URL) {
+    // Cloud providers (Render, Railway, Neon, Supabase) pre-provision the target database
+    return;
+  }
   const dbName = process.env.DB_NAME || 'menged_db';
   const adminClient = new Client({
     user: process.env.DB_USER || 'postgres',
