@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
+import { MengedAvatar } from '../components/common/MengedAvatar';
 import { DocumentVaultPlaceholder } from '../components/dashboard/DocumentVaultPlaceholder';
 
 export function ProfilePage() {
@@ -25,6 +26,7 @@ export function ProfilePage() {
     bio: '',
     cv_url: '',
     portfolio_url: '',
+    avatar_style: 'female',
   });
   const [completion, setCompletion] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -51,6 +53,7 @@ export function ProfilePage() {
           bio: p.bio || '',
           cv_url: p.cv_url || '',
           portfolio_url: p.portfolio_url || '',
+          avatar_style: p.avatar_style || 'female',
         });
       })
       .catch((err) => setError(err.message))
@@ -166,6 +169,37 @@ export function ProfilePage() {
         <div className="form-group">
           <label className="form-label">Short Bio</label>
           <textarea name="bio" rows={3} className="form-textarea" value={form.bio} onChange={handleChange} placeholder="Tell opportunities providers about your goals..." />
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Tech Avatar Style</label>
+          <div className="grid-2">
+            {['female', 'male'].map((style) => (
+              <button
+                key={style}
+                type="button"
+                onClick={() => setForm((p) => ({ ...p, avatar_style: style }))}
+                className="card"
+                style={{
+                  padding: '0.85rem',
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.85rem',
+                  borderColor: form.avatar_style === style ? 'var(--color-vibrant-emerald)' : 'var(--card-border)',
+                  background: form.avatar_style === style ? 'var(--success-bg)' : 'var(--bg-page)',
+                }}
+              >
+                <MengedAvatar variant={style} mood="discover" size={64} showBubble={false} />
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ fontWeight: 700, textTransform: 'capitalize' }}>{style} Tech Avatar</div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                    {form.avatar_style === style ? 'Selected' : 'Click to choose'}
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
         </div>
 
         <button type="submit" className="btn btn-primary" disabled={saving}>

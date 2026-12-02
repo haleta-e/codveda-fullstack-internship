@@ -37,9 +37,13 @@ CREATE TABLE IF NOT EXISTS user_profiles (
     bio                TEXT,
     cv_url             TEXT,
     portfolio_url      TEXT,
+    avatar_style       VARCHAR(20)  NOT NULL DEFAULT 'female' CHECK (avatar_style IN ('female', 'male')),
     created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE user_profiles
+    ADD COLUMN IF NOT EXISTS avatar_style VARCHAR(20) NOT NULL DEFAULT 'female';
 
 CREATE INDEX IF NOT EXISTS idx_user_profiles_academic_field ON user_profiles(academic_field);
 CREATE INDEX IF NOT EXISTS idx_user_profiles_university ON user_profiles(university);

@@ -38,9 +38,13 @@ const updateMyProfile = async (req, res, next) => {
       bio,
       cv_url,
       portfolio_url,
+      avatar_style,
     } = req.body;
 
     const errors = [];
+    if (avatar_style !== undefined && !['female', 'male'].includes(avatar_style)) {
+      errors.push('Avatar style must be female or male.');
+    }
     if (name !== undefined && (!name || typeof name !== 'string' || name.trim().length < 2)) {
       errors.push('Name must be at least 2 characters.');
     }
@@ -84,6 +88,7 @@ const updateMyProfile = async (req, res, next) => {
       bio: bio !== undefined ? (bio ? bio.trim() : null) : undefined,
       cv_url: cv_url !== undefined ? (cv_url ? cv_url.trim() : null) : undefined,
       portfolio_url: portfolio_url !== undefined ? (portfolio_url ? portfolio_url.trim() : null) : undefined,
+      avatar_style: avatar_style !== undefined ? avatar_style : undefined,
     });
 
     res.status(200).json({

@@ -54,17 +54,25 @@ const MOOD_META = {
 
 /**
  * Technology-themed 2D Menged Tech Navigator Avatar.
- * Features studio headphones, smart glasses, circuit HUD rings, and a stage-reactive holographic terminal.
+ * Supports `variant="female"` or `variant="male"` with studio headphones,
+ * smart glasses, circuit HUD rings, and a stage-reactive holographic terminal.
  */
-export function MengedAvatar({ mood = 'discover', message, size = 165, showBubble = true }) {
+export function MengedAvatar({
+  variant = 'female',
+  mood = 'discover',
+  message,
+  size = 165,
+  showBubble = true,
+}) {
   const meta = MOOD_META[mood] || MOOD_META.discover;
   const caption = message || meta.label;
   const BadgeIcon = meta.Icon;
+  const isMale = variant === 'male';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
       <motion.div
-        key={mood}
+        key={`${variant}-${mood}`}
         initial={{ scale: 0.94, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1, y: [0, -5, 0] }}
         transition={{ duration: 0.45, y: { repeat: Infinity, duration: 3.6, ease: 'easeInOut' } }}
@@ -75,21 +83,21 @@ export function MengedAvatar({ mood = 'discover', message, size = 165, showBubbl
           width="100%"
           height="100%"
           role="img"
-          aria-label={`Menged tech guide: ${caption}`}
+          aria-label={`Menged ${variant} tech guide: ${caption}`}
         >
           <defs>
-            <radialGradient id="hudBg" cx="50%" cy="50%" r="50%">
+            <radialGradient id={`hudBg-${variant}`} cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor={meta.glow} stopOpacity="0.28" />
               <stop offset="100%" stopColor="#064E3B" stopOpacity="0.06" />
             </radialGradient>
-            <linearGradient id="hoodieGrad" x1="0" y1="0" x2="1" y2="1">
+            <linearGradient id={`hoodieGrad-${variant}`} x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stopColor="#064E3B" />
               <stop offset="100%" stopColor="#0F172A" />
             </linearGradient>
           </defs>
 
           {/* Outer Circuit HUD Rings */}
-          <circle cx="110" cy="110" r="98" fill="url(#hudBg)" />
+          <circle cx="110" cy="110" r="98" fill={`url(#hudBg-${variant})`} />
           <circle
             cx="110"
             cy="110"
@@ -108,8 +116,16 @@ export function MengedAvatar({ mood = 'discover', message, size = 165, showBubbl
           <circle cx="196" cy="82" r="4" fill="#F59E0B" />
           <line x1="175" y1="82" x2="192" y2="82" stroke="#F59E0B" strokeWidth="1.8" opacity="0.65" />
 
+          {/* Female long back hair layer */}
+          {!isMale && (
+            <>
+              <circle cx="110" cy="44" r="17" fill="#0F172A" />
+              <path d="M 68 76 C 64 115, 70 138, 78 148 L 142 148 C 150 138, 156 115, 152 76 Z" fill="#0F172A" />
+            </>
+          )}
+
           {/* Tech Hoodie Shoulders */}
-          <path d="M 48 186 C 54 140, 166 140, 172 186 Z" fill="url(#hoodieGrad)" />
+          <path d="M 48 186 C 54 140, 166 140, 172 186 Z" fill={`url(#hoodieGrad-${variant})`} />
           <path d="M 86 144 L 110 164 L 134 144" fill="none" stroke={meta.glow} strokeWidth="2.5" strokeLinecap="round" />
           <circle cx="110" cy="164" r="4.5" fill="#F59E0B" />
 
@@ -119,10 +135,23 @@ export function MengedAvatar({ mood = 'discover', message, size = 165, showBubbl
 
           {/* Neck & Head */}
           <rect x="98" y="118" width="24" height="22" rx="8" fill="#8D5524" />
-          <ellipse cx="110" cy="88" rx="34" ry="37" fill="#9C6130" />
+          <ellipse cx="110" cy="88" rx={isMale ? 34 : 32} ry="37" fill="#9C6130" />
 
-          {/* Modern Fade / Tech Hair */}
-          <path d="M 76 78 C 76 46, 144 46, 144 78 C 134 62, 86 62, 76 78 Z" fill="#0F172A" />
+          {/* Hair Top (Distinct Female vs Male style) */}
+          {isMale ? (
+            <>
+              <path d="M 75 78 C 75 46, 145 46, 145 78 C 136 60, 84 60, 75 78 Z" fill="#0F172A" />
+              {/* Subtle clean beard / jawline accent */}
+              <path d="M 84 104 Q 110 128 136 104 Q 132 121 110 124 Q 88 121 84 104 Z" fill="#0F172A" opacity="0.65" />
+            </>
+          ) : (
+            <>
+              <path d="M 74 82 C 74 44, 146 44, 146 82 C 132 58, 92 60, 74 82 Z" fill="#0F172A" />
+              {/* Subtle gold stud earrings */}
+              <circle cx="77" cy="103" r="2.8" fill="#F59E0B" />
+              <circle cx="143" cy="103" r="2.8" fill="#F59E0B" />
+            </>
+          )}
 
           {/* Over-Ear Studio Headphones */}
           <rect x="64" y="76" width="13" height="28" rx="6" fill="#0F172A" stroke={meta.accent} strokeWidth="2" />
@@ -132,12 +161,11 @@ export function MengedAvatar({ mood = 'discover', message, size = 165, showBubbl
           <rect x="81" y="77" width="24" height="16" rx="5" fill="#0B132B" fillOpacity="0.82" stroke={meta.glow} strokeWidth="2.2" />
           <rect x="115" y="77" width="24" height="16" rx="5" fill="#0B132B" fillOpacity="0.82" stroke={meta.glow} strokeWidth="2.2" />
           <line x1="105" y1="84" x2="115" y2="84" stroke={meta.glow} strokeWidth="2.2" />
-          {/* Digital Lens Reflections */}
           <line x1="86" y1="82" x2="94" y2="82" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
           <line x1="120" y1="82" x2="128" y2="82" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
 
           {/* Confident Smile */}
-          <path d="M 99 106 Q 110 114 121 106" stroke="#3B1D0A" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+          <path d="M 99 106 Q 110 113 121 106" stroke="#3B1D0A" strokeWidth="2.8" fill="none" strokeLinecap="round" />
 
           {/* Floating Holographic Laptop / Terminal Screen */}
           <g transform="translate(132, 132)">

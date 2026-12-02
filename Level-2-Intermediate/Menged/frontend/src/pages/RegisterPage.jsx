@@ -16,6 +16,7 @@ export function RegisterPage() {
     password: '',
     role: 'student',
     organization_name: '',
+    avatar_style: 'female',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -43,7 +44,7 @@ export function RegisterPage() {
     <div className="container section" style={{ maxWidth: 900 }}>
       <div className="grid-2 card" style={{ padding: '2rem', alignItems: 'center' }}>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
-          <MengedAvatar mood="grow" message="Start your Menged journey in under a minute!" size={170} />
+          <MengedAvatar variant={form.avatar_style} mood="grow" message="Start your Menged journey in under a minute!" size={170} />
           <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem', marginTop: '0.75rem' }}>
             Join as a Student/Graduate to save and track applications, or as an Opportunity Provider to post openings for admin review.
           </p>
@@ -90,6 +91,32 @@ export function RegisterPage() {
               <input id="reg-org" name="organization_name" className="form-input" required value={form.organization_name} onChange={handleChange} placeholder="e.g. TechEthio Labs" />
             </div>
           )}
+
+          <div className="form-group">
+            <label className="form-label">Choose Your Tech Avatar</label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.65rem' }}>
+              {['female', 'male'].map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  onClick={() => setForm((p) => ({ ...p, avatar_style: style }))}
+                  className="card"
+                  style={{
+                    padding: '0.6rem',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '0.5rem',
+                    borderColor: form.avatar_style === style ? 'var(--color-vibrant-emerald)' : 'var(--card-border)',
+                    background: form.avatar_style === style ? 'var(--success-bg)' : 'var(--bg-page)',
+                  }}
+                >
+                  <MengedAvatar variant={style} mood="discover" size={44} showBubble={false} />
+                  <span style={{ fontWeight: 700, fontSize: '0.86rem', textTransform: 'capitalize' }}>{style}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
             <UserPlus size={16} /> {loading ? 'Creating Account...' : 'Create Account'}

@@ -12,7 +12,7 @@ const SALT_ROUNDS = 12;
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, organization_name } = req.body;
+    const { name, email, password, role, organization_name, avatar_style } = req.body;
     const errors = [];
 
     if (!name || typeof name !== 'string' || name.trim().length < 2) {
@@ -61,6 +61,7 @@ const register = async (req, res, next) => {
       passwordHash,
       role: requestedRole,
       organizationName: organization_name,
+      avatarStyle: avatar_style === 'male' ? 'male' : 'female',
     });
 
     const token = signToken(user);
@@ -119,6 +120,7 @@ const login = async (req, res, next) => {
       email: userRecord.email,
       role: userRecord.role,
       organization_name: userRecord.organization_name,
+      avatar_style: userRecord.avatar_style || 'female',
       is_active: userRecord.is_active,
       created_at: userRecord.created_at,
     };

@@ -5,9 +5,11 @@ const db = require('../config/db');
  */
 const findUserByEmail = async (email) => {
   const result = await db.query(
-    `SELECT id, name, email, password_hash, role, organization_name, is_active, created_at
-     FROM users
-     WHERE LOWER(email) = LOWER($1);`,
+    `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.organization_name, u.is_active, u.created_at,
+            COALESCE(p.avatar_style, 'female') AS avatar_style
+     FROM users u
+     LEFT JOIN user_profiles p ON p.user_id = u.id
+     WHERE LOWER(u.email) = LOWER($1);`,
     [email.trim()]
   );
   return result.rows[0] || null;
@@ -29,7 +31,15 @@ const findUserById = async (id) => {
 /**
  * Creates a user AND an empty 1-to-1 user_profiles row atomically.
  */
-const createUserWithProfile = async ({ name, email, passwordHash, role = 'student', organizationName = null }) => {
+const createUserWithProfile = async ({
+  name,
+  email,
+  passwordHash,
+  role = 'student',
+  organizationName = null,
+  avatarStyle = 'female',
+}) => {
+  const cleanAvatar = avatarStyle === 'male' ? 'male' : 'female';
   return db.withTransaction(async (client) => {
     const userRes = await client.query(
       `INSERT INTO users (name, email, password_hash, role, organization_name)
@@ -40,10 +50,11 @@ const createUserWithProfile = async ({ name, email, passwordHash, role = 'studen
     const user = userRes.rows[0];
 
     await client.query(
-      `INSERT INTO user_profiles (user_id) VALUES ($1);`,
-      [user.id]
+      `INSERT INTO user_profiles (user_id, avatar_style) VALUES ($1, $2);`,
+      [user.id, cleanAvatar]
     );
 
+    user.avatar_style = cleanAvatar;
     return user;
   });
 };
@@ -92,6 +103,7 @@ const getUserProfileByUserId = async (userId) => {
        p.bio,
        p.cv_url,
        p.portfolio_url,
+       COALESCE(p.avatar_style, 'female') AS avatar_style,
        p.updated_at AS profile_updated_at
      FROM users u
      LEFT JOIN user_profiles p ON p.user_id = u.id
@@ -130,8 +142,8 @@ const updateUserProfile = async (userId, payload) => {
     await client.query(
       `INSERT INTO user_profiles (
          user_id, education_level, university, academic_field, graduation_year,
-         skills, interests, career_interests, preferred_location, bio, cv_url, portfolio_url, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW())
+         skills, interests, career_interests, preferred_location, bio, cv_url, portfolio_url, avatar_style, updated_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, COALESCE($13, 'female'), NOW())
        ON CONFLICT (user_id) DO UPDATE SET
          education_level    = COALESCE(EXCLUDED.education_level, user_profiles.education_level),
          university         = COALESCE(EXCLUDED.university, user_profiles.university),
@@ -144,6 +156,7 @@ const updateUserProfile = async (userId, payload) => {
          bio                = COALESCE(EXCLUDED.bio, user_profiles.bio),
          cv_url             = COALESCE(EXCLUDED.cv_url, user_profiles.cv_url),
          portfolio_url      = COALESCE(EXCLUDED.portfolio_url, user_profiles.portfolio_url),
+         avatar_style       = COALESCE($13, user_profiles.avatar_style),
          updated_at         = NOW();`,
       [
         userId,
@@ -158,6 +171,7 @@ const updateUserProfile = async (userId, payload) => {
         payload.bio ?? null,
         payload.cv_url ?? null,
         payload.portfolio_url ?? null,
+        payload.avatar_style ?? null,
       ]
     );
   });

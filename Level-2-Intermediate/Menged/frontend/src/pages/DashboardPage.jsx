@@ -113,6 +113,7 @@ export function DashboardPage() {
         </div>
 
         <MengedAvatar
+          variant={profile?.avatar_style || user?.avatar_style || 'female'}
           mood={avatarMood}
           message={
             acceptedCount > 0

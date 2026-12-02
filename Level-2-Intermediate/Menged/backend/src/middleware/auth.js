@@ -30,9 +30,11 @@ const authenticate = async (req, res, next) => {
 
     const decoded = verifyToken(token);
     const result = await db.query(
-      `SELECT id, name, email, role, organization_name, is_active, created_at
-       FROM users
-       WHERE id = $1;`,
+      `SELECT u.id, u.name, u.email, u.role, u.organization_name, u.is_active, u.created_at,
+              COALESCE(p.avatar_style, 'female') AS avatar_style
+       FROM users u
+       LEFT JOIN user_profiles p ON p.user_id = u.id
+       WHERE u.id = $1;`,
       [decoded.id]
     );
 

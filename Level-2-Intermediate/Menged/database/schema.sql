@@ -55,6 +55,7 @@ CREATE TABLE user_profiles (
     bio                TEXT,
     cv_url             TEXT,
     portfolio_url      TEXT,
+    avatar_style       VARCHAR(20)  NOT NULL DEFAULT 'female' CHECK (avatar_style IN ('female', 'male')),
     created_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW(),
     updated_at         TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
