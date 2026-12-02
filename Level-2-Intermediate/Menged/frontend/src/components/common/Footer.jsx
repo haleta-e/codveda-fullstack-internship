@@ -22,7 +22,8 @@ export function Footer() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', fontSize: '0.9rem', color: 'var(--text-muted)' }}>
               <Link to="/opportunities">Discover Opportunities</Link>
               <Link to="/register">Create Student Account</Link>
-              <Link to="/submissions">Suggest an Opportunity</Link>
+              <Link to="/login">Sign In</Link>
+              <Link to="/admin/login">Administrator Portal</Link>
             </div>
           </div>
 

@@ -23,7 +23,13 @@ export function LoginPage() {
     try {
       const user = await login({ email, password });
       showToast(`Welcome back, ${user.name}!`);
-      const redirectTo = location.state?.from?.pathname || (user.role === 'admin' ? '/admin' : '/dashboard');
+      const defaultHome =
+        user.role === 'admin'
+          ? '/admin'
+          : user.role === 'opportunity_provider'
+          ? '/provider'
+          : '/dashboard';
+      const redirectTo = location.state?.from?.pathname || defaultHome;
       navigate(redirectTo, { replace: true });
     } catch (err) {
       setError(err.message || 'Login failed.');
@@ -88,6 +94,12 @@ export function LoginPage() {
             New to Menged?{' '}
             <Link to="/register" style={{ color: 'var(--color-vibrant-emerald)', fontWeight: 600 }}>
               Create an account
+            </Link>
+          </p>
+          <p style={{ textAlign: 'center', marginTop: '0.45rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
+            Platform Administrator?{' '}
+            <Link to="/admin/login" style={{ color: 'var(--color-accent-gold)', fontWeight: 600 }}>
+              Admin Portal Sign In
             </Link>
           </p>
         </form>

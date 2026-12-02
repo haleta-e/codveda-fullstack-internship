@@ -31,7 +31,7 @@ export function RegisterPage() {
     try {
       const user = await register(form);
       showToast(`Account created! Welcome to Menged, ${user.name}.`);
-      navigate('/dashboard');
+      navigate(user.role === 'opportunity_provider' ? '/provider' : '/dashboard');
     } catch (err) {
       setError(err.errors?.length ? err.errors.join(' ') : err.message);
     } finally {
