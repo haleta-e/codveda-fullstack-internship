@@ -28,6 +28,8 @@ test('Validators: IDs, URLs, dates, emails, and array normalization', () => {
   assert.equal(validators.isValidDate('15-05-2027'), false);
 
   assert.equal(validators.isValidEmail('student@aau.edu.et'), true);
+  assert.equal(validators.isValidEmail('etsegenetamsalu56@gmail.com'), true);
+  assert.equal(validators.isValidEmail('etsegenetamsalu@56.gmail.com'), false);
   assert.equal(validators.isValidEmail('bad-email'), false);
 
   assert.deepEqual(

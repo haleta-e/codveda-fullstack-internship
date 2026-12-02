@@ -292,6 +292,17 @@ export function AdminDashboardPage() {
     }
   };
 
+  const handleDeleteUser = async (user) => {
+    if (!window.confirm(`Delete user "${user.email}"?`)) return;
+    try {
+      const res = await adminService.deleteUser(user.id);
+      showToast(res.message);
+      loadAllAdminData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
   const handleRequestStatus = async (reqId, status) => {
     try {
       await adminService.updateRequestStatus(reqId, { status });
@@ -810,13 +821,23 @@ export function AdminDashboardPage() {
                           </select>
                         </td>
                         <td>
-                          <button
-                            type="button"
-                            className={`btn btn-sm ${u.is_active ? 'btn-outline' : 'btn-danger'}`}
-                            onClick={() => handleUserUpdate(u.id, { is_active: !u.is_active })}
-                          >
-                            {u.is_active ? 'Active' : 'Deactivated'}
-                          </button>
+                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                            <button
+                              type="button"
+                              className={`btn btn-sm ${u.is_active ? 'btn-outline' : 'btn-danger'}`}
+                              onClick={() => handleUserUpdate(u.id, { is_active: !u.is_active })}
+                            >
+                              {u.is_active ? 'Active' : 'Deactivated'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => handleDeleteUser(u)}
+                              title="Delete duplicate or test user"
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}

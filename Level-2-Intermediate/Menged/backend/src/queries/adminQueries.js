@@ -186,10 +186,16 @@ const deleteCategory = async (id) => {
   return result.rows[0] || null;
 };
 
+const deleteUserByAdmin = async (userId) => {
+  const result = await db.query(`DELETE FROM users WHERE id = $1 RETURNING id, email;`, [userId]);
+  return result.rows[0] || null;
+};
+
 module.exports = {
   getAdminOverview,
   listUsersForAdmin,
   updateUserAccountByAdmin,
+  deleteUserByAdmin,
   createCategory,
   updateCategory,
   deleteCategory,

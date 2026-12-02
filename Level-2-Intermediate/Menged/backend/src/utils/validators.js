@@ -52,11 +52,16 @@ const isValidDate = (dateString) => {
 };
 
 /**
- * Validates standard email syntax.
+ * Validates standard email syntax and rejects obvious numeric-prefix domain typos (e.g. @56.gmail.com).
  */
 const isValidEmail = (email) => {
   if (!email || typeof email !== 'string') return false;
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+  const trimmed = email.trim().toLowerCase();
+  if (!/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(trimmed)) return false;
+  const domain = trimmed.split('@')[1];
+  // Reject domains whose first label is purely digits (e.g. @56.gmail.com)
+  if (/^\d+\./.test(domain)) return false;
+  return true;
 };
 
 /**

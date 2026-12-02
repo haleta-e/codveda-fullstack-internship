@@ -116,6 +116,7 @@ export const adminService = {
     request('/admin/submissions/bulk-review', { method: 'POST', body }),
   users: (params) => request(`/admin/users${buildQueryString(params)}`),
   updateUser: (id, body) => request(`/admin/users/${id}`, { method: 'PUT', body }),
+  deleteUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
   requests: (params) => request(`/admin/requests${buildQueryString(params)}`),
   updateRequestStatus: (id, body) => request(`/admin/requests/${id}`, { method: 'PUT', body }),
   categories: () => request('/admin/categories'),

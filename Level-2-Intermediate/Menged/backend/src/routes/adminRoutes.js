@@ -23,6 +23,7 @@ router.put('/submissions/:id/reject', adminController.rejectSubmission);
 // User management
 router.get('/users', adminController.listUsers);
 router.put('/users/:id', adminController.updateUserAccount);
+router.delete('/users/:id', adminController.deleteUserAccount);
 
 // User opportunity requests
 router.get('/requests', adminController.listRequests);

@@ -247,6 +247,29 @@ const updateUserAccount = async (req, res, next) => {
   }
 };
 
+const deleteUserAccount = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!isValidId(id)) {
+      return res.status(400).json({ success: false, message: 'Invalid user ID.' });
+    }
+    const targetId = Number.parseInt(id, 10);
+    if (targetId === req.user.id) {
+      return res.status(400).json({
+        success: false,
+        message: 'You cannot delete your own administrator account.',
+      });
+    }
+    const deleted = await adminQueries.deleteUserByAdmin(targetId);
+    if (!deleted) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+    res.status(200).json({ success: true, message: `User ${deleted.email} deleted.` });
+  } catch (err) {
+    next(err);
+  }
+};
+
 /**
  * Lists all user opportunity requests alongside demand insights.
  * @route GET /api/admin/requests
@@ -380,6 +403,7 @@ module.exports = {
   bulkReviewSubmissions,
   listUsers,
   updateUserAccount,
+  deleteUserAccount,
   listRequests,
   updateRequestStatus,
   listCategoriesAdmin,
