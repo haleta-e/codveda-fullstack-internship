@@ -15,10 +15,11 @@
 | `POST` | `/api/auth/logout` | Public | Clears HTTP-only JWT cookie |
 | `GET` | `/api/auth/me` | Authenticated | Returns live user state from PostgreSQL |
 | `POST` | `/api/submissions/suggest` | Public (`optionalAuth`, rate-limited) | Landing-page community suggestions (`Pending` moderation) |
-| `GET/PUT` | `/api/users/*` | Authenticated | User profile & personalized recommendations |
-| `GET/POST/DELETE` | `/api/saved-opportunities/*` | Authenticated | User-scoped saved/bookmarked opportunities |
-| `GET/POST/PUT/DELETE` | `/api/applications/*` | Authenticated | User-scoped 8-stage application tracker + time-perspective analytics |
-| `POST/GET` | `/api/requests/*` | Authenticated | User interest & opportunity requests |
+| `POST/GET/PUT` | `/api/submissions/*` | `student`, `opportunity_provider`, `admin` | Submit opportunities, track approval status, edit `Pending` listings |
+| `GET/PUT` | `/api/users/*` | `student`, `admin` only | User profile & personalized recommendations (`opportunity_provider` blocked) |
+| `GET/POST/DELETE` | `/api/saved-opportunities/*` | `student`, `admin` only | User-scoped saved/bookmarked opportunities |
+| `GET/POST/PUT/DELETE` | `/api/applications/*` | `student`, `admin` only | User-scoped 8-stage application tracker + time-perspective analytics |
+| `POST/GET` | `/api/requests/*` | `student`, `admin` only | User interest & opportunity requests |
 | `ALL` | `/api/admin/*` | `admin` role only | Moderation, user management, sources sync, categories, analytics |
 
 ## Middleware (`../Menged/backend/src/middleware/`)

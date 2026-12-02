@@ -31,9 +31,9 @@ npm test               # Runs unit tests
 ```
 
 Demo accounts created by `npm run seed` (password: `MengedDemo123!`):
-- **Admin:** `admin@menged.et`
-- **Opportunity Provider:** `provider@menged.et`
-- **Student:** `student@menged.et`
+- **Admin (`/admin/login`):** `admin@menged.et`
+- **Opportunity Provider (`/login`):** `provider@menged.et`
+- **Student (`/login`):** `student@menged.et`
 
 ### 3. Frontend Setup
 ```bash
