@@ -1,130 +1,32 @@
 # Task 3: Database Integration
 ## Level 2 Intermediate — Menged (መንገድ)
 
-**Task Status:** Planned — Iteration 4  
-**Official Requirement:** Integrate a database, perform CRUD operations on stored data, use an ORM, create models and relationships, implement database indexing and optimization, and perform data validation.
+**Task Status:** Implemented (`Menged/database/` & `Menged/backend/src/queries/`)  
+**Database Engine:** PostgreSQL (`pg` connection pool + explicit transactions)
 
 ---
 
-## Official Task Requirements
+## ORM Decision Note
 
-| Requirement | Menged Implementation |
-|---|---|
-| Integrate a database | PostgreSQL (v17.11) — retained from Level 1, expanded for Level 2 |
-| Perform CRUD operations | Full CRUD implemented for `users` resource; existing `opportunities` CRUD preserved |
-| Use an ORM | Evaluated: raw `pg` retained with structured query modules instead of a heavy ORM layer |
-| Create models and relationships | `users` table introduced; `opportunities.submitted_by` FK to `users(id)` |
-| Implement database indexing | B-Tree indexes on `users(email)`, `opportunities(submitted_by)` added |
-| Perform data validation | `NOT NULL`, `UNIQUE`, `CHECK` constraints; server-side validation in controllers |
-
-> **ORM Decision Note:** Given the project's existing `pg`-based architecture and the relatively small schema surface, introducing a full ORM (Sequelize, Prisma) would add significant overhead and migration complexity. Instead, database interactions are organized into dedicated query modules (`src/queries/`) that provide model-like encapsulation without an ORM dependency. This decision will be re-evaluated at Level 3 if schema complexity warrants it.
+Consistent with Level 1's `pg` pool architecture, SQL interactions are encapsulated in structured query modules under `../Menged/backend/src/queries/` (`userQueries.js`, `opportunityQueries.js`, `submissionQueries.js`, `trackerQueries.js`, `requestQueries.js`, `collectionQueries.js`, `adminQueries.js`) with parameterized queries and `withTransaction()` atomic blocks instead of introducing a heavy ORM layer.
 
 ---
 
-## Schema Changes for Level 2
+## Level 2 Schema (`../Menged/database/schema.sql` & `migrate_from_level1.sql`)
 
-### New Table: `users`
+1. **`users`**: `id`, `name`, `email` (`UNIQUE`), `password_hash`, `role` (`student`, `opportunity_provider`, `admin`), `organization_name`, `is_active`, `created_at`, `updated_at`.
+2. **`user_profiles`**: 1-to-1 with `users` (`ON DELETE CASCADE`), includes `education_level`, `university`, `academic_field`, `graduation_year`, `skills TEXT[]`, `interests TEXT[]`, `career_interests TEXT[]`, `preferred_location`, `bio`, `cv_url`, `portfolio_url`.
+3. **`categories`**: 9 standardized categories (`Internships`, `Scholarships`, `Remote jobs`, `Training programs`, `Fellowships`, `Competitions & Hackathons`, `Conferences & Events`, `Volunteering`, `Graduate Programs`).
+4. **`opportunities`**: Preserves all Level 1 columns and extends with `category_id` FK, `organization_logo`, `education_requirements`, `required_skills TEXT[]`, `work_arrangement`, `application_instructions`, `source_url`, `is_featured`, `publication_status`, `source_type`, `created_by`.
+5. **`opportunity_submissions`**: Separate moderation table (`Pending`, `Approved`, `Rejected`) with `published_opportunity_id` FK linking approved submissions to `opportunities` without duplicates.
+6. **`saved_opportunities`**: User bookmarks with `UNIQUE (user_id, opportunity_id)` and `folder_tag`.
+7. **`applications`**: 8-stage tracker (`Interested`, `Preparing`, `Applied`, `Assessment`, `Interview`, `Accepted`, `Rejected`, `Withdrawn`) with `UNIQUE (user_id, opportunity_id)`.
+8. **`application_status_history`**: Timestamped status transitions powering time-perspective user analytics.
+9. **`opportunity_requests`**: Missing opportunity requests from users (`Open`, `In Review`, `Fulfilled`, `Closed`).
+10. **`collection_sources`**: Automated RSS/JSON feed configurations with `auto_publish` trust tiers and sync tracking.
 
-```sql
-CREATE TABLE users (
-  id           SERIAL PRIMARY KEY,
-  full_name    VARCHAR(255)        NOT NULL,
-  email        VARCHAR(255)        NOT NULL UNIQUE,
-  password_hash VARCHAR(255)       NOT NULL,
-  role         VARCHAR(50)         NOT NULL DEFAULT 'student'
-                 CHECK (role IN ('student', 'admin')),
-  created_at   TIMESTAMPTZ         NOT NULL DEFAULT NOW(),
-  updated_at   TIMESTAMPTZ         NOT NULL DEFAULT NOW()
-);
-```
+## Indexing Highlights
 
-### Modification: `opportunities` Table
-
-```sql
-ALTER TABLE opportunities
-  ADD COLUMN submitted_by INTEGER REFERENCES users(id) ON DELETE SET NULL;
-```
-
-This column is nullable to preserve all existing anonymous opportunity records from Level 1.
-
----
-
-## Relationships
-
-```
-users (1) ──────── (*) opportunities
-  id                    submitted_by (FK, nullable)
-```
-
-| Relationship | Type | Description |
-|---|---|---|
-| `users` → `opportunities` | One-to-Many | A user may submit many opportunities |
-| `opportunities` → `users` | Many-to-One | Each opportunity may have one submitting user |
-| `ON DELETE SET NULL` | Referential integrity | Deleting a user does not delete their submitted opportunities |
-
----
-
-## Indexes
-
-| Table | Column | Index Type | Purpose |
-|---|---|---|---|
-| `users` | `email` | B-Tree (UNIQUE) | Fast login lookup |
-| `opportunities` | `type` | B-Tree | Existing — category filter |
-| `opportunities` | `field` | B-Tree | Existing — discipline filter |
-| `opportunities` | `deadline` | B-Tree | Existing — deadline sort |
-| `opportunities` | `submitted_by` | B-Tree | User-scoped opportunity queries |
-
----
-
-## CRUD Operations
-
-### Users
-
-| Operation | Endpoint | Description |
-|---|---|---|
-| Create | `POST /api/auth/register` | Insert new user (via auth controller) |
-| Read | `GET /api/users/me` | Retrieve own profile |
-| Update | `PUT /api/users/me` | Update own profile fields |
-| Delete | Not exposed in Level 2 | Deferred to admin tooling in Level 3 |
-
-### Opportunities
-
-All Level 1 CRUD operations are preserved unchanged:
-
-| Operation | Endpoint | Description |
-|---|---|---|
-| Create | `POST /api/opportunities` | Insert new opportunity |
-| Read All | `GET /api/opportunities` | List with optional filters |
-| Read One | `GET /api/opportunities/:id` | Single record by ID |
-| Update | `PUT /api/opportunities/:id` | Full record replacement |
-| Delete | `DELETE /api/opportunities/:id` | Permanent deletion |
-
----
-
-## Migration Files
-
-Database changes are managed through versioned SQL migration files:
-
-```
-Level-2-Intermediate/Task-3-Database-Integration/database/migrations/
-├── 001_create_users_table.sql
-└── 002_add_submitted_by_to_opportunities.sql
-```
-
----
-
-## Documentation
-
-- [`documentation/DATABASE_INTEGRATION_DOCUMENTATION.md`](./documentation/DATABASE_INTEGRATION_DOCUMENTATION.md) — Full schema specification, relationship diagrams, constraint rationale, index design, and ORM decision analysis.
-
----
-
-## Validation Strategy
-
-| Layer | Mechanism |
-|---|---|
-| Database | `NOT NULL`, `UNIQUE`, `CHECK` constraints; foreign key integrity |
-| Server | Controller-level field validation before any SQL execution |
-| Client | React form validation before any API call |
-
-Validation is applied at all three layers. Database constraints serve as the final safety net; server validation provides meaningful error messages; client validation reduces unnecessary round-trips.
+- `UNIQUE` index on `users(email)` and partial `UNIQUE` indexes on automated `source_url` fields.
+- `GIN` indexes on `user_profiles(skills)`, `user_profiles(interests)`, and `opportunities(required_skills)`.
+- B-Tree indexes on foreign keys, `opportunities(deadline)`, `opportunities(publication_status)`, `opportunity_submissions(status)`, and `application_status_history(changed_at DESC)`.
