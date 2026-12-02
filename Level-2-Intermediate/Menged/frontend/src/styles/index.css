@@ -551,10 +551,52 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .data-table th, .data-table td {
-  padding: 0.75rem 0.85rem;
+  padding: 0.95rem 1rem;
   border-bottom: 1px solid var(--card-border);
   text-align: left;
-  vertical-align: top;
+  vertical-align: middle;
+}
+
+.admin-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 88px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.admin-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.admin-nav-btn:hover {
+  background: var(--color-emerald-canvas-alt);
+  color: var(--color-vibrant-emerald);
+}
+
+.admin-nav-btn.active {
+  background: var(--color-vibrant-emerald);
+  color: #ffffff;
 }
 
 .data-table th {
@@ -596,6 +638,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 960px) {
   .hero-grid { grid-template-columns: 1fr; }
   .how-it-works-grid { grid-template-columns: 1fr; }
+  .admin-shell { grid-template-columns: 1fr; }
+  .admin-sidebar { position: static; flex-direction: row; flex-wrap: wrap; }
   .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
