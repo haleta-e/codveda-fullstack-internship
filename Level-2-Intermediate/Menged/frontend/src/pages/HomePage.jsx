@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Compass, ShieldCheck, BookmarkCheck, Send, Sparkles } from 'lucide-react';
+import { ArrowRight, Compass, ShieldCheck, BookmarkCheck, Send, Sparkles, Search, UserPlus, LineChart, CheckSquare } from 'lucide-react';
 import { opportunityService } from '../services/api';
 import { MengedAvatar } from '../components/common/MengedAvatar';
+import { CategoryIcon } from '../components/common/CategoryIcon';
 import { OpportunityCard } from '../components/opportunities/OpportunityCard';
 import { SuggestOpportunityForm } from '../components/opportunities/SuggestOpportunityForm';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
@@ -191,9 +192,12 @@ export function HomePage() {
               className="card card-interactive"
               style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}
             >
-              <div>
-                <h3 style={{ fontSize: '1.05rem', marginBottom: '0.25rem' }}>{cat.name}</h3>
-                <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{cat.description}</p>
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', minWidth: 0 }}>
+                <CategoryIcon icon={cat.icon} />
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ fontSize: '1.04rem', marginBottom: '0.22rem' }}>{cat.name}</h3>
+                  <p style={{ fontSize: '0.83rem', color: 'var(--text-muted)' }}>{cat.description}</p>
+                </div>
               </div>
               <span className="badge badge-emerald">{cat.active_opportunities_count}</span>
             </Link>
@@ -250,36 +254,48 @@ export function HomePage() {
 
       {/* SECTION 04: HOW MENGED WORKS */}
       <section className="section container" id="how-it-works">
-        <div className="card" style={{ padding: '2.25rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 220px) 1fr', gap: '2rem', alignItems: 'center' }}>
-            <MengedAvatar mood="discover" message="Discover → Evaluate → Apply → Track!" size={150} />
+        <div className="card" style={{ padding: '2rem' }}>
+          <div className="how-it-works-grid">
+            <MengedAvatar mood="discover" message="Discover → Evaluate → Apply → Track!" size={155} />
             <div>
               <span className="badge badge-emerald">HOW IT WORKS</span>
               <h2 style={{ marginTop: '0.4rem', marginBottom: '1rem' }}>From Discovery to Acceptance in 4 Simple Steps</h2>
               <div className="grid-2">
-                <div>
-                  <h4>1. Discover & Filter</h4>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                    Filter opportunities by category, academic field, work arrangement, and approaching deadlines.
-                  </p>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                  <Search size={20} color="var(--color-vibrant-emerald)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <h4>1. Discover & Filter</h4>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                      Filter opportunities by category, academic field, work arrangement, and approaching deadlines.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4>2. Create Your Student Account</h4>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                    Unlock your private workspace with saved bookmarks and profile-tailored matches.
-                  </p>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                  <UserPlus size={20} color="var(--color-accent-gold)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <h4>2. Create Your Student Account</h4>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                      Unlock your private workspace with saved bookmarks and profile-tailored matches.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4>3. Track Every Opportunity Step</h4>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                    Move each application from Interested → Preparing → Applied → Interview → Accepted.
-                  </p>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                  <CheckSquare size={20} color="var(--color-vibrant-emerald)" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <h4>3. Track Every Opportunity Step</h4>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                      Move each application from Interested → Preparing → Applied → Interview → Accepted.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h4>4. Analyze Outcomes Over Time</h4>
-                  <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-                    Review your success rate and monthly/daily progress on your dedicated Analytics page.
-                  </p>
+                <div style={{ display: 'flex', gap: '0.7rem', alignItems: 'flex-start' }}>
+                  <LineChart size={20} color="#0EA5E9" style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <h4>4. Analyze Outcomes Over Time</h4>
+                    <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+                      Review your success rate and monthly/daily progress on your dedicated Analytics page.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

@@ -69,6 +69,7 @@
   color: var(--success-text);
   font-size: 0.76rem;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .status-pulse {
@@ -136,11 +137,15 @@
 
 .hero-container {
   display: grid;
-  grid-template-columns: 1.12fr 0.88fr;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   align-items: center;
   gap: 3rem;
   position: relative;
   z-index: 1;
+}
+
+.hero-container > * {
+  min-width: 0;
 }
 
 .eyebrow-chip {

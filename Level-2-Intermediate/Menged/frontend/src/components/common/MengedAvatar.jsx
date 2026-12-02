@@ -1,51 +1,65 @@
 import { motion } from 'framer-motion';
+import { Compass, Cpu, Terminal, Rocket, Activity, Trophy } from 'lucide-react';
 
 const MOOD_META = {
   discover: {
-    label: 'Scanning new horizons for you!',
-    accessory: 'compass',
+    label: 'Scanning global tech & career feeds...',
+    badge: 'EXPLORE',
     accent: '#059669',
-    smile: 'M 92 98 Q 100 105 108 98',
+    glow: '#34D399',
+    Icon: Compass,
+    screenText: '</>',
   },
   evaluate: {
-    label: 'Checking eligibility & deadlines carefully.',
-    accessory: 'magnifier',
+    label: 'Analyzing eligibility & skill match...',
+    badge: 'ANALYZE',
     accent: '#0EA5E9',
-    smile: 'M 93 99 Q 100 102 107 99',
+    glow: '#38BDF8',
+    Icon: Cpu,
+    screenText: '{ %}',
   },
   prepare: {
-    label: 'Sharpening your CV, skills & story!',
-    accessory: 'notebook',
+    label: 'Compiling your profile & CV stack...',
+    badge: 'BUILD',
     accent: '#F59E0B',
-    smile: 'M 91 97 Q 100 106 109 97',
+    glow: '#FBBF24',
+    Icon: Terminal,
+    screenText: '$ git',
   },
   apply: {
-    label: 'Submitting with confidence!',
-    accessory: 'paperplane',
-    accent: '#059669',
-    smile: 'M 90 96 Q 100 108 110 96',
+    label: 'Deploying application to portal!',
+    badge: 'LAUNCH',
+    accent: '#10B981',
+    glow: '#6EE7B7',
+    Icon: Rocket,
+    screenText: '201 OK',
   },
   track: {
-    label: 'Every milestone is organized in one place.',
-    accessory: 'checklist',
+    label: 'Monitoring live pipeline telemetry.',
+    badge: 'TRACK',
     accent: '#8B5CF6',
-    smile: 'M 92 97 Q 100 105 108 97',
+    glow: '#A78BFA',
+    Icon: Activity,
+    screenText: 'LIVE',
   },
   grow: {
-    label: 'Celebrating your progress and next win!',
-    accessory: 'star',
+    label: 'Offer unlocked! Leveling up.',
+    badge: 'GROW',
     accent: '#F59E0B',
-    smile: 'M 89 95 Q 100 109 111 95',
+    glow: '#FDE68A',
+    Icon: Trophy,
+    screenText: '★ WIN',
   },
 };
 
 /**
- * Consistent 2D illustrated Ethiopian student avatar ("Selam") with purposeful stage poses
- * across Discover -> Evaluate -> Prepare -> Apply -> Track -> Grow.
+ * Technology-themed 2D Menged Tech Navigator Avatar.
+ * Features studio headphones, smart glasses, circuit HUD rings, and a stage-reactive holographic terminal.
  */
-export function MengedAvatar({ mood = 'discover', message, size = 160, showBubble = true }) {
+export function MengedAvatar({ mood = 'discover', message, size = 165, showBubble = true }) {
   const meta = MOOD_META[mood] || MOOD_META.discover;
   const caption = message || meta.label;
+  const BadgeIcon = meta.Icon;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
@@ -53,82 +67,119 @@ export function MengedAvatar({ mood = 'discover', message, size = 160, showBubbl
         key={mood}
         initial={{ scale: 0.94, opacity: 0.85 }}
         animate={{ scale: 1, opacity: 1, y: [0, -5, 0] }}
-        transition={{ duration: 0.45, y: { repeat: Infinity, duration: 3.4, ease: 'easeInOut' } }}
-        style={{ width: size, height: size }}
+        transition={{ duration: 0.45, y: { repeat: Infinity, duration: 3.6, ease: 'easeInOut' } }}
+        style={{ width: size, height: size, position: 'relative' }}
       >
-        <svg viewBox="0 0 200 200" width="100%" height="100%" role="img" aria-label={`Menged student guide: ${caption}`}>
-          {/* Soft Emerald Glow Backdrop */}
-          <circle cx="100" cy="100" r="88" fill="#D1FAE5" opacity="0.55" />
-          <circle cx="100" cy="100" r="76" fill="none" stroke={meta.accent} strokeWidth="3" strokeDasharray="8 6" />
+        <svg
+          viewBox="0 0 220 220"
+          width="100%"
+          height="100%"
+          role="img"
+          aria-label={`Menged tech guide: ${caption}`}
+        >
+          <defs>
+            <radialGradient id="hudBg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor={meta.glow} stopOpacity="0.28" />
+              <stop offset="100%" stopColor="#064E3B" stopOpacity="0.06" />
+            </radialGradient>
+            <linearGradient id="hoodieGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#064E3B" />
+              <stop offset="100%" stopColor="#0F172A" />
+            </linearGradient>
+          </defs>
 
-          {/* Shoulders / Graduation-ready Emerald Jacket */}
-          <path d="M 48 175 C 52 135, 148 135, 152 175 Z" fill="#064E3B" />
-          <path d="M 80 142 L 100 165 L 120 142" fill="#F59E0B" />
-          <circle cx="100" cy="166" r="4" fill="#FFFFFF" />
+          {/* Outer Circuit HUD Rings */}
+          <circle cx="110" cy="110" r="98" fill="url(#hudBg)" />
+          <circle
+            cx="110"
+            cy="110"
+            r="90"
+            fill="none"
+            stroke={meta.accent}
+            strokeWidth="2"
+            strokeDasharray="12 8 4 8"
+            opacity="0.7"
+          />
+          <circle cx="110" cy="110" r="78" fill="none" stroke="#F59E0B" strokeWidth="1.2" opacity="0.35" />
+
+          {/* Circuit Nodes */}
+          <circle cx="24" cy="90" r="4" fill={meta.glow} />
+          <line x1="28" y1="90" x2="45" y2="90" stroke={meta.glow} strokeWidth="1.8" opacity="0.65" />
+          <circle cx="196" cy="82" r="4" fill="#F59E0B" />
+          <line x1="175" y1="82" x2="192" y2="82" stroke="#F59E0B" strokeWidth="1.8" opacity="0.65" />
+
+          {/* Tech Hoodie Shoulders */}
+          <path d="M 48 186 C 54 140, 166 140, 172 186 Z" fill="url(#hoodieGrad)" />
+          <path d="M 86 144 L 110 164 L 134 144" fill="none" stroke={meta.glow} strokeWidth="2.5" strokeLinecap="round" />
+          <circle cx="110" cy="164" r="4.5" fill="#F59E0B" />
+
+          {/* Headphone Band */}
+          <path d="M 64 92 C 64 38, 156 38, 156 92" fill="none" stroke="#1E293B" strokeWidth="8" strokeLinecap="round" />
+          <path d="M 68 88 C 68 44, 152 44, 152 88" fill="none" stroke={meta.accent} strokeWidth="2.2" strokeLinecap="round" />
 
           {/* Neck & Head */}
-          <rect x="90" y="114" width="20" height="22" rx="8" fill="#8D5524" />
-          <ellipse cx="100" cy="84" rx="34" ry="38" fill="#9C6130" />
+          <rect x="98" y="118" width="24" height="22" rx="8" fill="#8D5524" />
+          <ellipse cx="110" cy="88" rx="34" ry="37" fill="#9C6130" />
 
-          {/* Hair */}
-          <path d="M 65 78 C 64 42, 136 42, 135 78 C 128 58, 72 58, 65 78 Z" fill="#1E293B" />
-          <circle cx="100" cy="46" r="14" fill="#1E293B" />
+          {/* Modern Fade / Tech Hair */}
+          <path d="M 76 78 C 76 46, 144 46, 144 78 C 134 62, 86 62, 76 78 Z" fill="#0F172A" />
 
-          {/* Expressive Eyes & Eyebrows */}
-          <circle cx="87" cy="82" r="4.2" fill="#0B132B" />
-          <circle cx="113" cy="82" r="4.2" fill="#0B132B" />
-          <circle cx="88.5" cy="80.5" r="1.4" fill="#FFFFFF" />
-          <circle cx="114.5" cy="80.5" r="1.4" fill="#FFFFFF" />
-          <path d="M 80 73 Q 87 70 93 73" stroke="#1E293B" strokeWidth="2.4" fill="none" strokeLinecap="round" />
-          <path d="M 107 73 Q 113 70 120 73" stroke="#1E293B" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          {/* Over-Ear Studio Headphones */}
+          <rect x="64" y="76" width="13" height="28" rx="6" fill="#0F172A" stroke={meta.accent} strokeWidth="2" />
+          <rect x="143" y="76" width="13" height="28" rx="6" fill="#0F172A" stroke={meta.accent} strokeWidth="2" />
 
-          {/* Smile */}
-          <path d={meta.smile} stroke="#3B1D0A" strokeWidth="3" fill="none" strokeLinecap="round" />
+          {/* Smart Tech Glasses */}
+          <rect x="81" y="77" width="24" height="16" rx="5" fill="#0B132B" fillOpacity="0.82" stroke={meta.glow} strokeWidth="2.2" />
+          <rect x="115" y="77" width="24" height="16" rx="5" fill="#0B132B" fillOpacity="0.82" stroke={meta.glow} strokeWidth="2.2" />
+          <line x1="105" y1="84" x2="115" y2="84" stroke={meta.glow} strokeWidth="2.2" />
+          {/* Digital Lens Reflections */}
+          <line x1="86" y1="82" x2="94" y2="82" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
+          <line x1="120" y1="82" x2="128" y2="82" stroke="#6EE7B7" strokeWidth="2" strokeLinecap="round" />
 
-          {/* Stage-specific Prop */}
-          {meta.accessory === 'compass' && (
-            <g transform="translate(136, 118)">
-              <circle cx="18" cy="18" r="16" fill="#FFFFFF" stroke="#059669" strokeWidth="3" />
-              <polygon points="18,6 22,18 18,30 14,18" fill="#F59E0B" />
-            </g>
-          )}
-          {meta.accessory === 'magnifier' && (
-            <g transform="translate(134, 114)">
-              <circle cx="16" cy="16" r="13" fill="#E0F2FE" stroke="#0EA5E9" strokeWidth="3.5" />
-              <line x1="25" y1="25" x2="36" y2="36" stroke="#0B132B" strokeWidth="4" strokeLinecap="round" />
-            </g>
-          )}
-          {meta.accessory === 'notebook' && (
-            <g transform="translate(134, 116)">
-              <rect x="4" y="2" width="26" height="32" rx="4" fill="#FEF3C7" stroke="#D97706" strokeWidth="2.5" />
-              <line x1="10" y1="11" x2="24" y2="11" stroke="#064E3B" strokeWidth="2.2" />
-              <line x1="10" y1="18" x2="24" y2="18" stroke="#064E3B" strokeWidth="2.2" />
-              <line x1="10" y1="25" x2="20" y2="25" stroke="#064E3B" strokeWidth="2.2" />
-            </g>
-          )}
-          {meta.accessory === 'paperplane' && (
-            <g transform="translate(132, 112)">
-              <polygon points="2,20 34,6 22,34 16,22" fill="#059669" stroke="#FFFFFF" strokeWidth="1.8" />
-            </g>
-          )}
-          {meta.accessory === 'checklist' && (
-            <g transform="translate(134, 116)">
-              <rect x="4" y="2" width="26" height="32" rx="4" fill="#FFFFFF" stroke="#8B5CF6" strokeWidth="2.5" />
-              <path d="M 10 13 L 14 17 L 23 9" stroke="#059669" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-              <path d="M 10 24 L 14 28 L 23 20" stroke="#059669" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-            </g>
-          )}
-          {meta.accessory === 'star' && (
-            <g transform="translate(132, 110)">
-              <polygon
-                points="18,2 22,12 33,12 24,19 27,30 18,23 9,30 12,19 3,12 14,12"
-                fill="#F59E0B"
-                stroke="#B45309"
-                strokeWidth="1.5"
-              />
-            </g>
-          )}
+          {/* Confident Smile */}
+          <path d="M 99 106 Q 110 114 121 106" stroke="#3B1D0A" strokeWidth="2.8" fill="none" strokeLinecap="round" />
+
+          {/* Floating Holographic Laptop / Terminal Screen */}
+          <g transform="translate(132, 132)">
+            <rect x="0" y="0" width="58" height="38" rx="7" fill="#0B132B" stroke={meta.glow} strokeWidth="2.2" />
+            <circle cx="9" cy="8" r="2" fill="#EF4444" />
+            <circle cx="15" cy="8" r="2" fill="#F59E0B" />
+            <circle cx="21" cy="8" r="2" fill="#10B981" />
+            <text
+              x="29"
+              y="26"
+              textAnchor="middle"
+              fill={meta.glow}
+              fontSize="11"
+              fontFamily="monospace"
+              fontWeight="700"
+            >
+              {meta.screenText}
+            </text>
+          </g>
         </svg>
+
+        {/* Tech Stage Chip */}
+        <div
+          style={{
+            position: 'absolute',
+            top: 4,
+            right: 4,
+            background: 'var(--bg-card)',
+            border: `1.5px solid ${meta.accent}`,
+            borderRadius: '999px',
+            padding: '0.2rem 0.55rem',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.3rem',
+            fontSize: '0.68rem',
+            fontWeight: 800,
+            color: meta.accent,
+            boxShadow: 'var(--shadow-sm)',
+          }}
+        >
+          <BadgeIcon size={12} /> {meta.badge}
+        </div>
       </motion.div>
 
       {showBubble && (
@@ -138,7 +189,7 @@ export function MengedAvatar({ mood = 'discover', message, size = 160, showBubbl
             border: '1px solid var(--card-border)',
             borderRadius: '999px',
             padding: '0.45rem 1rem',
-            fontSize: '0.85rem',
+            fontSize: '0.84rem',
             fontWeight: 600,
             color: 'var(--text-main)',
             boxShadow: 'var(--shadow-sm)',
