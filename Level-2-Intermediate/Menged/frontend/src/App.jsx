@@ -5,7 +5,7 @@ import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { Navbar } from './components/common/Navbar';
 import { Footer } from './components/common/Footer';
-import { ProtectedRoute, PublicOnlyRoute } from './components/common/ProtectedRoute';
+import { ProtectedRoute, PublicOnlyRoute, NonAdminPublicRoute } from './components/common/ProtectedRoute';
 
 import { HomePage } from './pages/HomePage';
 import { OpportunitiesPage } from './pages/OpportunitiesPage';
@@ -67,9 +67,23 @@ export function App() {
                       }
                     />
 
-                    {/* Public & Student/Admin Discovery */}
-                    <Route path="/opportunities" element={<OpportunitiesPage />} />
-                    <Route path="/opportunities/:id" element={<OpportunityDetailsPage />} />
+                    {/* Public & Student Discovery (Admin stays locked inside /admin until logout) */}
+                    <Route
+                      path="/opportunities"
+                      element={
+                        <NonAdminPublicRoute>
+                          <OpportunitiesPage />
+                        </NonAdminPublicRoute>
+                      }
+                    />
+                    <Route
+                      path="/opportunities/:id"
+                      element={
+                        <NonAdminPublicRoute>
+                          <OpportunityDetailsPage />
+                        </NonAdminPublicRoute>
+                      }
+                    />
 
                     {/* Student Workspace */}
                     <Route

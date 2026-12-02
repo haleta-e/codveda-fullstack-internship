@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export function AdminLoginPage() {
-  const { login, logout } = useAuth();
+  const { login, logout, idleExpired } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -61,6 +61,12 @@ export function AdminLoginPage() {
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
           Sign in to moderate submissions, manage opportunities, run automated source syncs, and view platform insights.
         </p>
+
+        {idleExpired && (
+          <div className="card" style={{ background: 'var(--warning-bg)', color: 'var(--warning-text)', padding: '0.75rem', marginBottom: '1rem' }}>
+            Your previous administrator session locked automatically after 15 minutes of inactivity.
+          </div>
+        )}
 
         {error && (
           <div className="card" style={{ background: 'var(--danger-bg)', color: 'var(--danger-text)', padding: '0.75rem', marginBottom: '1rem' }}>

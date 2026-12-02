@@ -44,3 +44,20 @@ export function PublicOnlyRoute({ children }) {
 
   return children;
 }
+
+/**
+ * Prevents active admin sessions from browsing public pages without explicitly logging out.
+ */
+export function NonAdminPublicRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <LoadingSpinner label="Loading Menged..." />;
+  }
+
+  if (user?.role === 'admin') {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return children;
+}

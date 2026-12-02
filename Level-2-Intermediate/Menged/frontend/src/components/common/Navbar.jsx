@@ -113,9 +113,9 @@ export function Navbar() {
                 <NavLink to="/admin" className="nav-link" onClick={() => setMenuOpen(false)}>
                   Admin Control Center
                 </NavLink>
-                <NavLink to="/opportunities" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Public Directory
-                </NavLink>
+                <span className="badge badge-gold" title="Admin sessions auto-lock after 15 minutes of inactivity">
+                  Auto-Lock 15m
+                </span>
               </>
             )}
           </nav>
