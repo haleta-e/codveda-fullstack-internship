@@ -1,0 +1,175 @@
+const bcrypt = require('bcryptjs');
+const userQueries = require('../queries/userQueries');
+const { isValidEmail } = require('../utils/validators');
+const { COOKIE_NAME, signToken, getCookieOptions } = require('../utils/jwt');
+
+const SALT_ROUNDS = 12;
+
+/**
+ * Registers a new student or opportunity_provider account.
+ * Explicitly blocks self-assignment of the 'admin' role.
+ * @route POST /api/auth/register
+ */
+const register = async (req, res, next) => {
+  try {
+    const { name, email, password, role, organization_name, avatar_style } = req.body;
+    const errors = [];
+
+    if (!name || typeof name !== 'string' || name.trim().length < 2) {
+      errors.push('Full name is required (at least 2 characters).');
+    }
+    if (!isValidEmail(email)) {
+      errors.push('A valid email address is required.');
+    }
+    if (!password || typeof password !== 'string' || password.length < 6) {
+      errors.push('Password must be at least 6 characters long.');
+    }
+
+    // Security rule: normal registration only allows 'student' or 'opportunity_provider'
+    const requestedRole = role === 'opportunity_provider' ? 'opportunity_provider' : 'student';
+    if (role === 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Administrator role cannot be self-assigned during registration.',
+      });
+    }
+
+    if (requestedRole === 'opportunity_provider' && (!organization_name || !organization_name.trim())) {
+      errors.push('Organization name is required for Opportunity Provider accounts.');
+    }
+
+    if (errors.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Registration validation failed.',
+        errors,
+      });
+    }
+
+    const existing = await userQueries.findUserByEmail(email);
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: 'An account with this email address already exists.',
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+    const user = await userQueries.createUserWithProfile({
+      name,
+      email,
+      passwordHash,
+      role: requestedRole,
+      organizationName: organization_name,
+      avatarStyle: avatar_style === 'male' ? 'male' : 'female',
+    });
+
+    const token = signToken(user);
+    res.cookie(COOKIE_NAME, token, getCookieOptions());
+
+    res.status(201).json({
+      success: true,
+      message: 'Account created successfully.',
+      data: { user },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Authenticates an existing user with email + password and sets an HTTP-only JWT cookie.
+ * @route POST /api/auth/login
+ */
+const login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    if (!isValidEmail(email) || !password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid email and password are required.',
+      });
+    }
+
+    const userRecord = await userQueries.findUserByEmail(email);
+    if (!userRecord) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.',
+      });
+    }
+
+    if (!userRecord.is_active) {
+      return res.status(403).json({
+        success: false,
+        message: 'Your account is currently deactivated. Please contact an administrator.',
+      });
+    }
+
+    const isMatch = await bcrypt.compare(password, userRecord.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password.',
+      });
+    }
+
+    const user = {
+      id: userRecord.id,
+      name: userRecord.name,
+      email: userRecord.email,
+      role: userRecord.role,
+      organization_name: userRecord.organization_name,
+      avatar_style: userRecord.avatar_style || 'female',
+      is_active: userRecord.is_active,
+      created_at: userRecord.created_at,
+    };
+
+    const token = signToken(user);
+    res.cookie(COOKIE_NAME, token, getCookieOptions());
+
+    res.status(200).json({
+      success: true,
+      message: 'Logged in successfully.',
+      data: { user },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+/**
+ * Clears the HTTP-only authentication cookie.
+ * @route POST /api/auth/logout
+ */
+const logout = (req, res) => {
+  const options = getCookieOptions();
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: options.httpOnly,
+    secure: options.secure,
+    sameSite: options.sameSite,
+    path: options.path,
+  });
+  res.status(200).json({
+    success: true,
+    message: 'Logged out successfully.',
+  });
+};
+
+/**
+ * Returns the currently authenticated user.
+ * @route GET /api/auth/me
+ */
+const getMe = async (req, res) => {
+  res.status(200).json({
+    success: true,
+    data: { user: req.user },
+  });
+};
+
+module.exports = {
+  register,
+  login,
+  logout,
+  getMe,
+};
