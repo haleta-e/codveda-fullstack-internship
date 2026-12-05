@@ -39,7 +39,7 @@ Level 2 evolves Menged from a Vanilla JavaScript proof-of-concept into a full-st
 - Implemented `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/logout`, and `GET /api/auth/me` using `bcryptjs` (salt factor 12) and `jsonwebtoken` stored in HTTP-only cookies (with Bearer header fallback).
 - Blocked self-assignment of `admin` during registration (`403 Forbidden`).
 - Built `authenticate`, `optionalAuth`, and `authorizeRoles(...roles)` middleware plus `express-rate-limit` on `/api/auth` and public `/api/submissions/suggest`.
-- Verified auth controller & middleware logic via `npm test` (10/10 passing).
+- Verified auth controller & middleware logic via `npm test` (12/12 passing).
 
 ---
 
