@@ -5,7 +5,7 @@
 
 Higher-education opportunities — including summer internships, international scholarships, remote tech jobs, training bootcamps, and leadership fellowships — are frequently scattered across unstructured Telegram channels, informal social media posts, and disparate portals. Menged bridges this information gap by standardizing, indexing, and presenting opportunities through an accessible, high-performance web experience backed by a relational PostgreSQL database.
 
-This project was built as part of the **Codveda Full-Stack Development Internship** (Level 1 Basic Milestone).
+This project was built as part of the **Codveda Full-Stack Development Internship** (**Level 1 Basic**, **Level 2 Intermediate**, and **Level 3 Advanced**).
 
 ---
 
@@ -29,6 +29,8 @@ All technical specifications, architectural designs, data standards, and task-le
 | **Task 1: React Frontend** | [`Level-2-Intermediate/Task-1-React-Frontend/`](Level-2-Intermediate/Task-1-React-Frontend/README.md) | React component architecture, Vite setup, API service layer, state management, and reusable component specs. |
 | **Task 2: Authentication** | [`Level-2-Intermediate/Task-2-Authentication/`](Level-2-Intermediate/Task-2-Authentication/README.md) | bcrypt password hashing, JWT issuance, `authenticate` and `authorize` middleware, and React AuthContext integration. |
 | **Task 3: Database Integration** | [`Level-2-Intermediate/Task-3-Database-Integration/`](Level-2-Intermediate/Task-3-Database-Integration/README.md) | `users` table schema, FK relationships, B-Tree index design, migration scripts, and ORM decision rationale. |
+| **Level 3 Milestone Report** | [`Level-3-Advanced/Level-3-Report.md`](Level-3-Advanced/Level-3-Report.md) | Level 3 milestone report covering Socket.io real-time notifications, PostgreSQL persistence, TTL caching, `React.lazy` code-splitting, and floating `SidebarRail`. |
+| **Level 3 Development Plan** | [`Level-3-Advanced/LEVEL_3_DEVELOPMENT_PLAN.md`](Level-3-Advanced/LEVEL_3_DEVELOPMENT_PLAN.md) | Level 3 technical plan for performance optimization, glassmorphism KPIs, and Socket.io + PostgreSQL notifications. |
 
 ---
 
