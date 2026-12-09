@@ -16,6 +16,7 @@ const applicationRoutes = require('./routes/applicationRoutes');
 const requestRoutes = require('./routes/requestRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
+const documentRoutes = require('./routes/documentRoutes');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -80,6 +81,7 @@ app.use('/api/applications', applicationRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/documents', documentRoutes);
 
 // Optional single-host production mode: serve built React bundle from ../frontend/dist
 const frontendDist = path.resolve(__dirname, '../../frontend/dist');
