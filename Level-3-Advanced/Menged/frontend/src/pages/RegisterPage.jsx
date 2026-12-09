@@ -12,6 +12,7 @@ export function RegisterPage() {
 
   const [form, setForm] = useState({
     name: '',
+    username: '',
     email: '',
     password: '',
     role: 'student',
@@ -65,6 +66,11 @@ export function RegisterPage() {
           <div className="form-group">
             <label className="form-label" htmlFor="reg-name">Full Name *</label>
             <input id="reg-name" name="name" className="form-input" required value={form.name} onChange={handleChange} placeholder="e.g. Selamawit Tadesse" />
+          </div>
+
+          <div className="form-group">
+            <label className="form-label" htmlFor="reg-username">Username (for quick sign-in)</label>
+            <input id="reg-username" name="username" className="form-input" value={form.username} onChange={handleChange} placeholder="e.g. selamawit.t" />
           </div>
 
           <div className="form-group">

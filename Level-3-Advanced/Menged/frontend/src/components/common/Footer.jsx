@@ -23,7 +23,6 @@ export function Footer() {
               <Link to="/opportunities">Discover Opportunities</Link>
               <Link to="/register">Create Student Account</Link>
               <Link to="/login">Sign In</Link>
-              <Link to="/admin/login">Administrator Portal</Link>
             </div>
           </div>
 
@@ -52,7 +51,7 @@ export function Footer() {
             color: 'var(--text-muted)',
           }}
         >
-          <span>© {new Date().getFullYear()} Menged (መንገድ) · Codveda Full-Stack Internship Level 2</span>
+          <span>© {new Date().getFullYear()} Menged (መንገድ) · Opportunity Discovery &amp; Career Platform</span>
           <span>Discover · Evaluate · Prepare · Apply · Track · Grow</span>
         </div>
       </div>

@@ -11,7 +11,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -21,7 +21,7 @@ export function LoginPage() {
     setError('');
     setLoading(true);
     try {
-      const user = await login({ email, password });
+      const user = await login({ identifier, password });
       showToast(`Welcome back, ${user.name}!`);
       const defaultHome =
         user.role === 'admin'
@@ -51,7 +51,7 @@ export function LoginPage() {
         <form onSubmit={handleSubmit}>
           <h2 style={{ marginBottom: '0.35rem' }}>Log In to Menged</h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1.25rem' }}>
-            Enter your registered email and password.
+            Enter your email or username and password.
           </p>
 
           {error && (
@@ -61,15 +61,15 @@ export function LoginPage() {
           )}
 
           <div className="form-group">
-            <label className="form-label" htmlFor="login-email">Email Address</label>
+            <label className="form-label" htmlFor="login-identifier">Email or Username</label>
             <input
-              id="login-email"
-              type="email"
+              id="login-identifier"
+              type="text"
               className="form-input"
               required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="student@menged.et"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="student@menged.et or student"
             />
           </div>
 
@@ -94,12 +94,6 @@ export function LoginPage() {
             New to Menged?{' '}
             <Link to="/register" style={{ color: 'var(--color-vibrant-emerald)', fontWeight: 600 }}>
               Create an account
-            </Link>
-          </p>
-          <p style={{ textAlign: 'center', marginTop: '0.45rem', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-            Platform Administrator?{' '}
-            <Link to="/admin/login" style={{ color: 'var(--color-accent-gold)', fontWeight: 600 }}>
-              Admin Portal Sign In
             </Link>
           </p>
         </form>
