@@ -58,6 +58,8 @@ export const authService = {
   login: (data) => request('/auth/login', { method: 'POST', body: data }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
+  updateAccount: (data) => request('/auth/account', { method: 'PUT', body: data }),
+  changePassword: (data) => request('/auth/password', { method: 'PUT', body: data }),
 };
 
 export const opportunityService = {

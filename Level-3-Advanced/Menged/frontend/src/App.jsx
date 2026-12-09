@@ -25,6 +25,7 @@ const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage').then((m) => ({ 
 const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage').then((m) => ({ default: m.SubmissionsPage })));
 const ProviderPortalPage = lazy(() => import('./pages/ProviderPortalPage').then((m) => ({ default: m.ProviderPortalPage })));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 function AppShell() {
   const { user } = useAuth();
@@ -153,6 +154,16 @@ function AppShell() {
                           element={
                             <ProtectedRoute allowedRoles={['admin']}>
                               <AdminDashboardPage />
+                            </ProtectedRoute>
+                          }
+                        />
+
+                        {/* Common Account & Security Settings */}
+                        <Route
+                          path="/settings"
+                          element={
+                            <ProtectedRoute allowedRoles={['student', 'opportunity_provider', 'admin']}>
+                              <SettingsPage />
                             </ProtectedRoute>
                           }
                         />

@@ -14,6 +14,7 @@ import {
   MessageSquarePlus,
   Bot,
   History,
+  Settings,
   Moon,
   Sun,
   LogOut,
@@ -30,10 +31,12 @@ const STUDENT_LINKS = [
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/submissions', label: 'Submit & Requests', icon: Send },
   { to: '/profile', label: 'Profile', icon: User },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const PROVIDER_LINKS = [
   { to: '/provider', label: 'Partner Portal', icon: Building2 },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 const ADMIN_LINKS = [
@@ -45,6 +48,7 @@ const ADMIN_LINKS = [
   { to: '/admin?tab=analytics', tab: 'analytics', label: 'Reports & Analytics', icon: BarChart3 },
   { to: '/admin?tab=sources', tab: 'sources', label: 'Auto-Collection', icon: Bot },
   { to: '/admin?tab=activity', tab: 'activity', label: 'Activity Log', icon: History },
+  { to: '/settings', label: 'Settings', icon: Settings },
 ];
 
 /**
