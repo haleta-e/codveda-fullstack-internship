@@ -1,16 +1,37 @@
 const db = require('../config/db');
 
 /**
- * Finds a user by email (includes password_hash for login verification).
+ * Finds a user by email or username (includes password_hash for login verification).
  */
+const findUserByIdentifier = async (identifier) => {
+  const clean = String(identifier || '').trim();
+  const result = await db.query(
+    `SELECT u.id, u.name, u.username, u.email, u.password_hash, u.role, u.organization_name, u.is_active, u.status_reason, u.created_at,
+            COALESCE(p.avatar_style, 'female') AS avatar_style
+     FROM users u
+     LEFT JOIN user_profiles p ON p.user_id = u.id
+     WHERE LOWER(u.email) = LOWER($1) OR LOWER(u.username) = LOWER($1);`,
+    [clean]
+  );
+  return result.rows[0] || null;
+};
+
 const findUserByEmail = async (email) => {
   const result = await db.query(
-    `SELECT u.id, u.name, u.email, u.password_hash, u.role, u.organization_name, u.is_active, u.created_at,
+    `SELECT u.id, u.name, u.username, u.email, u.password_hash, u.role, u.organization_name, u.is_active, u.status_reason, u.created_at,
             COALESCE(p.avatar_style, 'female') AS avatar_style
      FROM users u
      LEFT JOIN user_profiles p ON p.user_id = u.id
      WHERE LOWER(u.email) = LOWER($1);`,
-    [email.trim()]
+    [String(email || '').trim()]
+  );
+  return result.rows[0] || null;
+};
+
+const findUserByUsername = async (username) => {
+  const result = await db.query(
+    `SELECT id, username FROM users WHERE LOWER(username) = LOWER($1);`,
+    [String(username || '').trim()]
   );
   return result.rows[0] || null;
 };
@@ -20,7 +41,7 @@ const findUserByEmail = async (email) => {
  */
 const findUserById = async (id) => {
   const result = await db.query(
-    `SELECT id, name, email, role, organization_name, is_active, created_at, updated_at
+    `SELECT id, name, username, email, role, organization_name, is_active, created_at, updated_at
      FROM users
      WHERE id = $1;`,
     [id]
@@ -33,6 +54,7 @@ const findUserById = async (id) => {
  */
 const createUserWithProfile = async ({
   name,
+  username = null,
   email,
   passwordHash,
   role = 'student',
@@ -40,12 +62,24 @@ const createUserWithProfile = async ({
   avatarStyle = 'female',
 }) => {
   const cleanAvatar = avatarStyle === 'male' ? 'male' : 'female';
+  const cleanEmail = email.trim().toLowerCase();
+  const baseUsername = (username || cleanEmail.split('@')[0])
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]/g, '');
+
   return db.withTransaction(async (client) => {
+    let finalUsername = baseUsername || `user_${Date.now()}`;
+    const existingU = await client.query(`SELECT 1 FROM users WHERE LOWER(username) = LOWER($1);`, [finalUsername]);
+    if (existingU.rows.length > 0) {
+      finalUsername = `${finalUsername}_${Math.floor(100 + Math.random() * 900)}`;
+    }
+
     const userRes = await client.query(
-      `INSERT INTO users (name, email, password_hash, role, organization_name)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, name, email, role, organization_name, is_active, created_at, updated_at;`,
-      [name.trim(), email.trim().toLowerCase(), passwordHash, role, organizationName ? organizationName.trim() : null]
+      `INSERT INTO users (name, username, email, password_hash, role, organization_name)
+       VALUES ($1, $2, $3, $4, $5, $6)
+       RETURNING id, name, username, email, role, organization_name, is_active, created_at, updated_at;`,
+      [name.trim(), finalUsername, cleanEmail, passwordHash, role, organizationName ? organizationName.trim() : null]
     );
     const user = userRes.rows[0];
 
@@ -180,7 +214,9 @@ const updateUserProfile = async (userId, payload) => {
 };
 
 module.exports = {
+  findUserByIdentifier,
   findUserByEmail,
+  findUserByUsername,
   findUserById,
   createUserWithProfile,
   computeProfileCompletion,
