@@ -5,16 +5,17 @@ const API_BASE = import.meta.env.VITE_API_URL || '/api';
  * and normalized error handling.
  */
 async function request(path, options = {}) {
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const config = {
     credentials: 'include',
     headers: {
-      'Content-Type': 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(options.headers || {}),
     },
     ...options,
   };
 
-  if (config.body && typeof config.body !== 'string') {
+  if (config.body && typeof config.body !== 'string' && !isFormData) {
     config.body = JSON.stringify(config.body);
   }
 
@@ -116,9 +117,11 @@ export const adminService = {
     request('/admin/submissions/bulk-review', { method: 'POST', body }),
   users: (params) => request(`/admin/users${buildQueryString(params)}`),
   updateUser: (id, body) => request(`/admin/users/${id}`, { method: 'PUT', body }),
-  deleteUser: (id) => request(`/admin/users/${id}`, { method: 'DELETE' }),
+  deleteUser: (id, body) => request(`/admin/users/${id}`, { method: 'DELETE', body }),
   requests: (params) => request(`/admin/requests${buildQueryString(params)}`),
   updateRequestStatus: (id, body) => request(`/admin/requests/${id}`, { method: 'PUT', body }),
+  decideRequest: (id, body) => request(`/admin/requests/${id}/decision`, { method: 'POST', body }),
+  activityLogs: (params) => request(`/admin/activity-logs${buildQueryString(params)}`),
   categories: () => request('/admin/categories'),
   createCategory: (body) => request('/admin/categories', { method: 'POST', body }),
   updateCategory: (id, body) => request(`/admin/categories/${id}`, { method: 'PUT', body }),
@@ -136,4 +139,12 @@ export const notificationService = {
   markAllRead: () => request('/notifications/read-all', { method: 'PATCH' }),
   remove: (id) => request(`/notifications/${id}`, { method: 'DELETE' }),
   triggerDeadlineCheck: () => request('/notifications/check-deadlines', { method: 'POST' }),
+};
+
+export const documentService = {
+  list: () => request('/documents'),
+  upload: (formData) => request('/documents', { method: 'POST', body: formData }),
+  getFileUrl: (id, download = false) =>
+    `${API_BASE}/documents/${id}/file${download ? '?download=1' : ''}`,
+  remove: (id) => request(`/documents/${id}`, { method: 'DELETE' }),
 };
