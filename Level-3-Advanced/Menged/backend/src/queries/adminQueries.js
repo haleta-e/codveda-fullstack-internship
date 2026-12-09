@@ -131,16 +131,29 @@ const listUsersForAdmin = async (query) => {
 /**
  * Updates a user's role or active status (guarded against admin self-lockout in controller).
  */
-const updateUserAccountByAdmin = async (userId, { role, is_active }) => {
+const getUserByIdForAdmin = async (userId) => {
+  const result = await db.query(
+    `SELECT id, name, username, email, role, organization_name, is_active, status_reason, created_at
+     FROM users WHERE id = $1;`,
+    [userId]
+  );
+  return result.rows[0] || null;
+};
+
+const updateUserAccountByAdmin = async (userId, { is_active, status_reason }) => {
   const result = await db.query(
     `UPDATE users
      SET
-       role = COALESCE($1, role),
-       is_active = COALESCE($2, is_active),
+       is_active = COALESCE($1, is_active),
+       status_reason = CASE
+         WHEN $1 = TRUE THEN NULL
+         WHEN $2::TEXT IS NOT NULL THEN $2::TEXT
+         ELSE status_reason
+       END,
        updated_at = NOW()
      WHERE id = $3
-     RETURNING id, name, email, role, organization_name, is_active, created_at, updated_at;`,
-    [role ?? null, is_active !== undefined ? Boolean(is_active) : null, userId]
+     RETURNING id, name, username, email, role, organization_name, is_active, status_reason, created_at, updated_at;`,
+    [is_active !== undefined ? Boolean(is_active) : null, status_reason ?? null, userId]
   );
   return result.rows[0] || null;
 };
@@ -191,12 +204,45 @@ const deleteUserByAdmin = async (userId) => {
   return result.rows[0] || null;
 };
 
+const logAdminActivity = async ({ adminId, action, targetType, targetId = null, details = null, reason = null }) => {
+  const result = await db.query(
+    `INSERT INTO admin_activity_logs (admin_id, action, target_type, target_id, details, reason)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *;`,
+    [adminId, action, targetType, targetId, details, reason]
+  );
+  return result.rows[0];
+};
+
+const listAdminActivityLogs = async (query = {}) => {
+  const { page, limit, offset } = parsePagination(query, 30, 100);
+  const [countRes, itemsRes] = await Promise.all([
+    db.query(`SELECT COUNT(*)::INTEGER AS total FROM admin_activity_logs;`),
+    db.query(
+      `SELECT l.*, u.name AS admin_name, u.email AS admin_email
+       FROM admin_activity_logs l
+       LEFT JOIN users u ON u.id = l.admin_id
+       ORDER BY l.created_at DESC
+       LIMIT $1 OFFSET $2;`,
+      [limit, offset]
+    ),
+  ]);
+  const total = countRes.rows[0]?.total || 0;
+  return {
+    items: itemsRes.rows,
+    pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+  };
+};
+
 module.exports = {
   getAdminOverview,
   listUsersForAdmin,
+  getUserByIdForAdmin,
   updateUserAccountByAdmin,
   deleteUserByAdmin,
   createCategory,
   updateCategory,
   deleteCategory,
+  logAdminActivity,
+  listAdminActivityLogs,
 };
