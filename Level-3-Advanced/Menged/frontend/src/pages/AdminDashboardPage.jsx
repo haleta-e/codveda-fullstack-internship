@@ -638,6 +638,38 @@ export function AdminDashboardPage() {
                           <td>
                             <strong>{sub.title}</strong>
                             <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{sub.organization_name}</div>
+                            <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap', marginTop: '0.25rem', fontSize: '0.78rem' }}>
+                              {sub.source_url && (
+                                <a
+                                  href={sub.source_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ color: 'var(--color-vibrant-emerald)', fontWeight: 600 }}
+                                >
+                                  Source Resource ↗
+                                </a>
+                              )}
+                              {sub.application_url && sub.application_url !== sub.source_url && (
+                                <a
+                                  href={sub.application_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ color: 'var(--color-accent-gold)', fontWeight: 600 }}
+                                >
+                                  Apply URL ↗
+                                </a>
+                              )}
+                              {sub.approved_opportunity_id && (
+                                <a
+                                  href={`/opportunities/${sub.approved_opportunity_id}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  style={{ color: 'var(--text-muted)', fontWeight: 600 }}
+                                >
+                                  Published Listing →
+                                </a>
+                              )}
+                            </div>
                           </td>
                           <td><span className="badge badge-neutral">{sub.submission_origin}</span></td>
                           <td>{sub.type}</td>
