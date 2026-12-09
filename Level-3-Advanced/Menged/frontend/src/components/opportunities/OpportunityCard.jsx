@@ -34,6 +34,19 @@ export function OpportunityCard({ opportunity, isSaved = false, onToggleSave }) 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.75rem' }}>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
             <span className="badge badge-emerald">{opportunity.type}</span>
+            {opportunity.is_highly_suggested ? (
+              <span
+                className="badge badge-gold"
+                title={opportunity.match_reasons?.join(', ') || 'Strong profile match'}
+                style={{ fontWeight: 700 }}
+              >
+                <Sparkles size={12} /> Highly Suggested · {opportunity.match_score}%
+              </span>
+            ) : opportunity.match_score > 0 ? (
+              <span className="badge badge-info" title={opportunity.match_reasons?.join(', ')}>
+                {opportunity.match_score}% Match
+              </span>
+            ) : null}
             {opportunity.is_featured && (
               <span className="badge badge-gold">
                 <Sparkles size={12} /> Featured

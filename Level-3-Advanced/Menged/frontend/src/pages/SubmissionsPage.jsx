@@ -21,9 +21,11 @@ export function SubmissionsPage() {
   const [reqForm, setReqForm] = useState({
     requested_type: 'Internships',
     academic_field: '',
+    organization: '',
     preferred_location: '',
     education_level: '',
     skills: '',
+    reference_url: '',
     description: '',
   });
 
@@ -57,9 +59,11 @@ export function SubmissionsPage() {
       setReqForm({
         requested_type: 'Internships',
         academic_field: '',
+        organization: '',
         preferred_location: '',
         education_level: '',
         skills: '',
+        reference_url: '',
         description: '',
       });
       loadData();
@@ -215,6 +219,27 @@ export function SubmissionsPage() {
                 />
               </div>
             </div>
+            <div className="grid-2">
+              <div className="form-group">
+                <label className="form-label">Target Organization (optional)</label>
+                <input
+                  className="form-input"
+                  value={reqForm.organization}
+                  onChange={(e) => setReqForm((p) => ({ ...p, organization: e.target.value }))}
+                  placeholder="e.g. Ethiopian Airlines, Google, UNICEF"
+                />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Reference / LinkedIn URL (optional)</label>
+                <input
+                  type="url"
+                  className="form-input"
+                  value={reqForm.reference_url}
+                  onChange={(e) => setReqForm((p) => ({ ...p, reference_url: e.target.value }))}
+                  placeholder="https://..."
+                />
+              </div>
+            </div>
             <div className="form-group">
               <label className="form-label">Relevant Skills (comma-separated)</label>
               <input
@@ -247,14 +272,28 @@ export function SubmissionsPage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
                 {requests.map((r) => (
                   <div key={r.id} className="card" style={{ background: 'var(--bg-page)', padding: '0.9rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.35rem', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <strong>{r.requested_type || r.category_name} · {r.academic_field}</strong>
-                      <StatusBadge status={r.status} />
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <StatusBadge status={r.status} />
+                        {r.decision && r.decision !== 'pending' && (
+                          <span className={`badge ${r.decision === 'published' ? 'badge-emerald' : 'badge-danger'}`}>
+                            {r.decision === 'published' ? 'Published' : 'Rejected'}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {r.description && <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{r.description}</p>}
-                    {r.admin_notes && (
-                      <div style={{ marginTop: '0.4rem', fontSize: '0.82rem', color: 'var(--color-vibrant-emerald)' }}>
-                        <strong>Admin Note:</strong> {r.admin_notes}
+                    {r.decision_reason && (
+                      <div style={{ marginTop: '0.4rem', fontSize: '0.82rem', color: r.decision === 'rejected' ? 'var(--danger-text)' : 'var(--color-vibrant-emerald)' }}>
+                        <strong>Decision Note:</strong> {r.decision_reason}
+                      </div>
+                    )}
+                    {r.published_opportunity_id && (
+                      <div style={{ marginTop: '0.4rem' }}>
+                        <a href={`/opportunities/${r.published_opportunity_id}`} className="badge badge-emerald">
+                          View Published Opportunity →
+                        </a>
                       </div>
                     )}
                   </div>

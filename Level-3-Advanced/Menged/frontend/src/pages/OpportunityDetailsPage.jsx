@@ -16,6 +16,7 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
+import { Modal } from '../components/common/Modal';
 
 export function OpportunityDetailsPage() {
   const { id } = useParams();
@@ -27,6 +28,8 @@ export function OpportunityDetailsPage() {
   const [tracked, setTracked] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [applyPromptOpen, setApplyPromptOpen] = useState(false);
+  const [applyNotes, setApplyNotes] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -76,7 +79,7 @@ export function OpportunityDetailsPage() {
     }
   };
 
-  const handleTrackApplication = async (status = 'Interested') => {
+  const handleTrackApplication = async (status = 'Interested', notes = undefined) => {
     if (!user) {
       showToast('Please log in to track applications.', 'warning');
       return;
@@ -85,9 +88,12 @@ export function OpportunityDetailsPage() {
       const res = await applicationService.upsert({
         opportunity_id: opportunity.id,
         status,
+        ...(notes !== undefined ? { notes } : {}),
+        ...(status === 'Applied' ? { applied_at: new Date().toISOString().slice(0, 10) } : {}),
       });
       setTracked(res.data);
-      showToast(`Added to Application Tracker (${status})!`);
+      setApplyPromptOpen(false);
+      showToast(`Application Tracker updated (${status})!`);
     } catch (err) {
       showToast(err.message, 'error');
     }
@@ -194,6 +200,11 @@ export function OpportunityDetailsPage() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn btn-primary"
+                onClick={() => {
+                  if (user?.role === 'student') {
+                    setApplyPromptOpen(true);
+                  }
+                }}
               >
                 Apply on Official Portal <ArrowUpRight size={16} />
               </a>
@@ -211,6 +222,48 @@ export function OpportunityDetailsPage() {
           </div>
         </div>
       </div>
+
+      <Modal
+        isOpen={applyPromptOpen}
+        onClose={() => setApplyPromptOpen(false)}
+        title="Track Your External Application"
+      >
+        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+          Because applications are submitted on <strong>{opportunity.organization}</strong>&apos;s
+          official portal, register your progress here so Menged can track your stages and send
+          deadline reminders.
+        </p>
+        <div className="form-group">
+          <label className="form-label" htmlFor="ext-apply-notes">Optional Notes (e.g., confirmation ID, role track)</label>
+          <textarea
+            id="ext-apply-notes"
+            className="form-textarea"
+            rows={2}
+            value={applyNotes}
+            onChange={(e) => setApplyNotes(e.target.value)}
+            placeholder="e.g. Submitted via LinkedIn Easy Apply with updated CV"
+          />
+        </div>
+        <div style={{ display: 'flex', gap: '0.6rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-outline" onClick={() => setApplyPromptOpen(false)}>
+            Not Yet
+          </button>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => handleTrackApplication('Preparing', applyNotes)}
+          >
+            Save as Preparing
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => handleTrackApplication('Applied', applyNotes)}
+          >
+            Yes, Mark as Applied
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }

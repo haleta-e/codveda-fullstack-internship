@@ -98,6 +98,7 @@ export function FilterPanel({
             value={filters.sort}
             onChange={(e) => onChange('sort', e.target.value)}
           >
+            <option value="recommended">Highly Suggested First</option>
             <option value="newest">Newest Published</option>
             <option value="deadline">Approaching Deadline</option>
             <option value="featured">Featured First</option>

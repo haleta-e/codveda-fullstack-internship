@@ -31,6 +31,7 @@ export function OpportunitiesPage() {
     ...DEFAULT_FILTERS,
     type: searchParams.get('type') || '',
     featured: searchParams.get('featured') || '',
+    sort: user?.role === 'student' ? 'recommended' : 'newest',
   }));
 
   const debouncedSearch = useDebounce(filters.search, 300);
