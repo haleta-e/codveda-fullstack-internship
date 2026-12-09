@@ -1,30 +1,48 @@
 const opportunityQueries = require('../queries/opportunityQueries');
+const userQueries = require('../queries/userQueries');
 const notificationService = require('../services/notificationService');
 const cache = require('../utils/cache');
+const { scoreOpportunityForProfile } = require('../utils/matching');
 const { isValidId, normalizeStringArray, validateOpportunityPayload } = require('../utils/validators');
 
 /**
- * Lists published opportunities with Level 2 filters, sorting, and pagination.
+ * Lists published opportunities with filters, sorting, pagination, and personalized student matching.
  * @route GET /api/opportunities
  */
 const getAllOpportunities = async (req, res, next) => {
   try {
     const cacheKey = `opp:list:${JSON.stringify(req.query)}`;
-    const cached = cache.get(cacheKey);
-    if (cached) {
-      return res.status(200).json(cached);
+    let payload = cache.get(cacheKey);
+    if (!payload) {
+      const result = await opportunityQueries.listOpportunities(req.query, {
+        includeUnpublished: false,
+      });
+      payload = {
+        success: true,
+        count: result.items.length,
+        pagination: result.pagination,
+        data: result.items,
+      };
+      cache.set(cacheKey, payload, 20000);
     }
 
-    const result = await opportunityQueries.listOpportunities(req.query, {
-      includeUnpublished: false,
-    });
-    const payload = {
-      success: true,
-      count: result.items.length,
-      pagination: result.pagination,
-      data: result.items,
-    };
-    cache.set(cacheKey, payload, 20000);
+    if (req.user && req.user.role === 'student') {
+      const profile = await userQueries.getUserProfileByUserId(req.user.id);
+      const scored = payload.data.map((item) => ({
+        ...item,
+        ...scoreOpportunityForProfile(item, profile),
+      }));
+
+      if (!req.query.sort || req.query.sort === 'recommended') {
+        scored.sort((a, b) => (b.match_score || 0) - (a.match_score || 0));
+      }
+
+      return res.status(200).json({
+        ...payload,
+        data: scored,
+      });
+    }
+
     res.status(200).json(payload);
   } catch (err) {
     next(err);
@@ -37,7 +55,13 @@ const getAllOpportunities = async (req, res, next) => {
  */
 const getFeaturedOpportunities = async (req, res, next) => {
   try {
-    const items = await opportunityQueries.getFeaturedOpportunities(6);
+    let items = await opportunityQueries.getFeaturedOpportunities(6);
+    if (req.user && req.user.role === 'student') {
+      const profile = await userQueries.getUserProfileByUserId(req.user.id);
+      items = items
+        .map((item) => ({ ...item, ...scoreOpportunityForProfile(item, profile) }))
+        .sort((a, b) => (b.match_score || 0) - (a.match_score || 0));
+    }
     res.status(200).json({
       success: true,
       count: items.length,
