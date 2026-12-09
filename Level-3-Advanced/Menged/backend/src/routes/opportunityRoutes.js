@@ -11,18 +11,17 @@ const {
 } = require('../controllers/opportunityController');
 const { authenticate, optionalAuth, authorizeRoles } = require('../middleware/auth');
 
-router.get('/featured', getFeaturedOpportunities);
+router.get('/featured', optionalAuth, getFeaturedOpportunities);
 router.get('/stats', getPlatformStats);
 
 router
   .route('/')
-  .get(getAllOpportunities)
+  .get(optionalAuth, getAllOpportunities)
   .post(authenticate, authorizeRoles('admin'), createOpportunity);
 
 router
   .route('/:id')
   .get(optionalAuth, getOpportunityById)
-  .put(authenticate, authorizeRoles('admin'), updateOpportunity)
-  .delete(authenticate, authorizeRoles('admin'), deleteOpportunity);
+  .put(authenticate, authorizeRoles('admin'), updateOpportunity);
 
 module.exports = router;
