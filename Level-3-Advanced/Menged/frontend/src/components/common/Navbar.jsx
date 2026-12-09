@@ -55,71 +55,34 @@ export function Navbar() {
             </Link>
           </div>
 
-          {/* Role-Separated Navigation Bars */}
-          <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main Navigation">
-            {!user && (
-              <>
-                <a href="/#categories" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Categories
-                </a>
-                <NavLink to="/opportunities" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Discover
-                </NavLink>
-                <a href="/#how-it-works" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  How It Works
-                </a>
-                <a href="/#why-menged" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Why Menged
-                </a>
-                <a href="/#submit-section" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Suggest Opportunity
-                </a>
-              </>
-            )}
-
-            {user?.role === 'student' && (
-              <>
-                <NavLink to="/dashboard" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Overview
-                </NavLink>
-                <NavLink to="/opportunities" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Discover
-                </NavLink>
-                <NavLink to="/saved" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Saved
-                </NavLink>
-                <NavLink to="/applications" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Tracker
-                </NavLink>
-                <NavLink to="/analytics" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Analytics
-                </NavLink>
-                <NavLink to="/submissions" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Submit & Requests
-                </NavLink>
-                <NavLink to="/profile" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Profile
-                </NavLink>
-              </>
-            )}
-
-            {user?.role === 'opportunity_provider' && (
-              <NavLink to="/provider" className="nav-link" onClick={() => setMenuOpen(false)}>
-                Partner Submissions
+          {/* Public Navigation Links (Logged-in workspaces use SidebarRail) */}
+          {!user && (
+            <nav className={`nav-links ${menuOpen ? 'open' : ''}`} aria-label="Main Navigation">
+              <a href="/#categories" className="nav-link" onClick={() => setMenuOpen(false)}>
+                Categories
+              </a>
+              <NavLink to="/opportunities" className="nav-link" onClick={() => setMenuOpen(false)}>
+                Discover
               </NavLink>
-            )}
+              <a href="/#how-it-works" className="nav-link" onClick={() => setMenuOpen(false)}>
+                How It Works
+              </a>
+              <a href="/#why-menged" className="nav-link" onClick={() => setMenuOpen(false)}>
+                Why Menged
+              </a>
+              <a href="/#submit-section" className="nav-link" onClick={() => setMenuOpen(false)}>
+                Suggest Opportunity
+              </a>
+            </nav>
+          )}
 
-            {user?.role === 'admin' && (
-              <>
-                <NavLink to="/admin" className="nav-link" onClick={() => setMenuOpen(false)}>
-                  Admin Control Center
-                </NavLink>
-                <span className="badge badge-gold" title="Admin sessions auto-lock after 15 minutes of inactivity">
-                  Auto-Lock 15m
-                </span>
-              </>
-            )}
-          </nav>
+          {user?.role === 'admin' && (
+            <div className="nav-links" style={{ gap: '0.6rem' }}>
+              <span className="badge badge-gold" title="Admin sessions auto-lock after 15 minutes of inactivity">
+                Admin Workspace · Auto-Lock 15m
+              </span>
+            </div>
+          )}
 
           {/* Right Controls */}
           <div className="nav-actions">

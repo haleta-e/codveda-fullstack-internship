@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Compass,
@@ -7,8 +7,13 @@ import {
   BarChart3,
   Send,
   User,
-  ShieldCheck,
   Building2,
+  Users,
+  Inbox,
+  Briefcase,
+  MessageSquarePlus,
+  Bot,
+  History,
   Moon,
   Sun,
   LogOut,
@@ -32,18 +37,25 @@ const PROVIDER_LINKS = [
 ];
 
 const ADMIN_LINKS = [
-  { to: '/admin', label: 'Control Center', icon: ShieldCheck },
+  { to: '/admin?tab=overview', tab: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
+  { to: '/admin?tab=users', tab: 'users', label: 'User Management', icon: Users },
+  { to: '/admin?tab=submissions', tab: 'submissions', label: 'Submissions Queue', icon: Inbox },
+  { to: '/admin?tab=opportunities', tab: 'opportunities', label: 'Opportunities', icon: Briefcase },
+  { to: '/admin?tab=requests', tab: 'requests', label: 'User Requests', icon: MessageSquarePlus },
+  { to: '/admin?tab=analytics', tab: 'analytics', label: 'Reports & Analytics', icon: BarChart3 },
+  { to: '/admin?tab=sources', tab: 'sources', label: 'Auto-Collection', icon: Bot },
+  { to: '/admin?tab=activity', tab: 'activity', label: 'Activity Log', icon: History },
 ];
 
 /**
- * Floating vertical icon rail inspired by modern glassmorphism dashboards.
- * Lets authenticated users jump cleanly between dedicated pages without crowding one view.
+ * Floating vertical icon rail for authenticated workspaces.
  */
 export function SidebarRail() {
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const location = useLocation();
 
   if (!user) return null;
 
@@ -53,6 +65,8 @@ export function SidebarRail() {
       : user.role === 'opportunity_provider'
       ? PROVIDER_LINKS
       : STUDENT_LINKS;
+
+  const currentAdminTab = new URLSearchParams(location.search).get('tab') || 'overview';
 
   const handleLogout = async () => {
     await logout();
@@ -69,6 +83,20 @@ export function SidebarRail() {
       <nav className="sidebar-rail-nav">
         {links.map((item) => {
           const Icon = item.icon;
+          if (user.role === 'admin' && item.tab) {
+            const active = location.pathname === '/admin' && currentAdminTab === item.tab;
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={`sidebar-rail-item ${active ? 'active' : ''}`}
+                aria-label={item.label}
+              >
+                <Icon size={19} />
+                <span className="sidebar-rail-tooltip">{item.label}</span>
+              </NavLink>
+            );
+          }
           return (
             <NavLink
               key={item.to}
