@@ -8,29 +8,29 @@
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-amharic: 'Noto Sans Ethiopic', sans-serif;
 
-  /* Crisp Modern Light Mode + Emerald & Gold Brand Accents */
+  /* Warm Light Mode (Ivory, Sandstone & Amber) + Emerald & Gold Accents */
   --color-deep-emerald: #064E3B;
   --color-vibrant-emerald: #059669;
   --color-forest-green: #047857;
   --color-emerald-light: #D1FAE5;
-  --color-emerald-canvas: #F8FAFC;
-  --color-emerald-canvas-alt: #F1F5F9;
+  --color-emerald-canvas: #FAF6F0;
+  --color-emerald-canvas-alt: #F3ECE1;
 
-  --color-accent-gold: #F59E0B;
-  --color-gold-dark: #D97706;
+  --color-accent-gold: #D97706;
+  --color-gold-dark: #B45309;
   --color-gold-light: #FEF3C7;
 
-  --color-pure-white: #FFFFFF;
-  --color-subtle-grey: #F1F5F9;
-  --color-border-grey: #E2E8F0;
-  --color-deep-navy: #0F172A;
-  --color-muted-grey: #475569;
-  --color-subtle-text: #64748B;
+  --color-pure-white: #FFFDF9;
+  --color-subtle-grey: #F3ECE1;
+  --color-border-grey: #E7DFD3;
+  --color-deep-navy: #1C1917;
+  --color-muted-grey: #57534E;
+  --color-subtle-text: #78716C;
 
   --bg-page: var(--color-emerald-canvas);
   --bg-card: var(--color-pure-white);
-  --bg-subtle: #F1F5F9;
-  --bg-navbar: rgba(255, 255, 255, 0.92);
+  --bg-subtle: #F3ECE1;
+  --bg-navbar: rgba(250, 246, 240, 0.92);
   --text-main: var(--color-deep-navy);
   --text-muted: var(--color-muted-grey);
   --card-border: var(--color-border-grey);
@@ -45,10 +45,10 @@
   --info-bg: #EFF6FF;
   --info-text: #1D4ED8;
 
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
-  --shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 14px 28px -6px rgba(15, 23, 42, 0.12);
-  --shadow-glow: 0 10px 28px -6px rgba(5, 150, 105, 0.28);
+  --shadow-sm: 0 1px 3px rgba(120, 80, 40, 0.07);
+  --shadow-md: 0 6px 16px -4px rgba(120, 80, 40, 0.1);
+  --shadow-lg: 0 14px 28px -6px rgba(120, 80, 40, 0.14);
+  --shadow-glow: 0 10px 28px -6px rgba(217, 119, 6, 0.25);
 
   --radius-sm: 8px;
   --radius-md: 14px;
@@ -104,12 +104,20 @@ html {
 body {
   font-family: var(--font-body);
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(245, 158, 11, 0.09), transparent 38%),
+    radial-gradient(circle at 88% 18%, rgba(5, 150, 105, 0.06), transparent 40%),
+    linear-gradient(180deg, #FAF6F0 0%, #F5EFE6 100%);
   color: var(--text-main);
   line-height: 1.6;
   min-height: 100vh;
   max-width: 100%;
   overflow-x: hidden;
   transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+[data-theme="dark"] body {
+  background-image: none;
 }
 
 h1, h2, h3, h4, h5 {
