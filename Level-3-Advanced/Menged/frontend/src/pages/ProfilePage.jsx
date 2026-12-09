@@ -8,6 +8,102 @@ import { ErrorMessage } from '../components/common/ErrorMessage';
 import { MengedAvatar } from '../components/common/MengedAvatar';
 import { DocumentVaultPlaceholder } from '../components/dashboard/DocumentVaultPlaceholder';
 
+const FIELD_OPTIONS = [
+  'Software Engineering',
+  'Computer Science',
+  'Information Technology',
+  'Data Science & AI',
+  'Electrical & Computer Engineering',
+  'Cloud & Cybersecurity',
+  'Development & Technology',
+  'Business & FinTech',
+];
+
+const LOCATION_OPTIONS = [
+  'Addis Ababa / Remote',
+  'Addis Ababa',
+  'Remote (Global)',
+  'Hybrid (Ethiopia)',
+  'Adama / Regional',
+  'Hawassa / Regional',
+  'International / Relocation',
+];
+
+const SKILL_OPTIONS = [
+  'JavaScript',
+  'TypeScript',
+  'React',
+  'Node.js',
+  'Python',
+  'Java',
+  'PostgreSQL',
+  'SQL',
+  'Git',
+  'Docker',
+  'AWS',
+  'Linux',
+  'Machine Learning',
+  'Data Analysis',
+  'REST APIs',
+  'UI/UX Design',
+  'Cybersecurity',
+  'Flutter',
+];
+
+const OPPORTUNITY_TYPE_OPTIONS = [
+  'Internships',
+  'Scholarships',
+  'Remote jobs',
+  'Training programs',
+  'Fellowships',
+  'Competitions & Hackathons',
+  'Graduate Programs',
+  'Volunteering',
+  'Conferences & Events',
+];
+
+const CAREER_OPTIONS = [
+  'Full-Stack Development',
+  'Frontend Engineering',
+  'Backend Engineering',
+  'Cloud Engineering',
+  'Artificial Intelligence & Data',
+  'Mobile App Development',
+  'Cybersecurity',
+  'Product & UI/UX Design',
+  'DevOps & SRE',
+  'Tech Research',
+];
+
+function ChipSelector({ label, options, selectedArray, onToggle }) {
+  return (
+    <div className="form-group">
+      <label className="form-label">{label}</label>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem' }}>
+        {options.map((opt) => {
+          const active = selectedArray.includes(opt);
+          return (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => onToggle(opt)}
+              className={`badge ${active ? 'badge-emerald' : 'badge-neutral'}`}
+              style={{
+                cursor: 'pointer',
+                padding: '0.38rem 0.72rem',
+                fontSize: '0.82rem',
+                border: active ? '1px solid var(--color-vibrant-emerald)' : '1px solid var(--card-border)',
+              }}
+            >
+              {active ? `✓ ${opt}` : opt}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export function ProfilePage() {
   const { refreshUser } = useAuth();
   const { showToast } = useToast();
@@ -19,9 +115,9 @@ export function ProfilePage() {
     university: '',
     academic_field: '',
     graduation_year: '',
-    skills: '',
-    interests: '',
-    career_interests: '',
+    skills: [],
+    interests: [],
+    career_interests: [],
     preferred_location: '',
     bio: '',
     cv_url: '',
@@ -46,9 +142,9 @@ export function ProfilePage() {
           university: p.university || '',
           academic_field: p.academic_field || '',
           graduation_year: p.graduation_year || '',
-          skills: Array.isArray(p.skills) ? p.skills.join(', ') : '',
-          interests: Array.isArray(p.interests) ? p.interests.join(', ') : '',
-          career_interests: Array.isArray(p.career_interests) ? p.career_interests.join(', ') : '',
+          skills: Array.isArray(p.skills) ? p.skills : [],
+          interests: Array.isArray(p.interests) ? p.interests : [],
+          career_interests: Array.isArray(p.career_interests) ? p.career_interests : [],
           preferred_location: p.preferred_location || '',
           bio: p.bio || '',
           cv_url: p.cv_url || '',
@@ -62,6 +158,16 @@ export function ProfilePage() {
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const toggleArrayValue = (field, value) => {
+    setForm((prev) => {
+      const current = Array.isArray(prev[field]) ? prev[field] : [];
+      const next = current.includes(value)
+        ? current.filter((v) => v !== value)
+        : [...current, value];
+      return { ...prev, [field]: next };
+    });
   };
 
   const handleSubmit = async (e) => {
@@ -120,7 +226,12 @@ export function ProfilePage() {
           </div>
           <div className="form-group">
             <label className="form-label">Academic Field</label>
-            <input name="academic_field" className="form-input" value={form.academic_field} onChange={handleChange} placeholder="e.g. Software Engineering" />
+            <select name="academic_field" className="form-select" value={form.academic_field} onChange={handleChange}>
+              <option value="">Select field...</option>
+              {FIELD_OPTIONS.map((f) => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
           </div>
           <div className="form-group">
             <label className="form-label">Graduation Year</label>
@@ -128,26 +239,36 @@ export function ProfilePage() {
           </div>
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Skills (comma-separated)</label>
-          <input name="skills" className="form-input" value={form.skills} onChange={handleChange} placeholder="e.g. React, Python, Data Analysis, Research" />
-        </div>
+        <ChipSelector
+          label="Technical & Professional Skills (select all that apply)"
+          options={SKILL_OPTIONS}
+          selectedArray={form.skills}
+          onToggle={(v) => toggleArrayValue('skills', v)}
+        />
 
-        <div className="grid-2">
-          <div className="form-group">
-            <label className="form-label">Opportunity Interests (comma-separated)</label>
-            <input name="interests" className="form-input" value={form.interests} onChange={handleChange} placeholder="e.g. Internships, Scholarships, Remote jobs" />
-          </div>
-          <div className="form-group">
-            <label className="form-label">Career Interests (comma-separated)</label>
-            <input name="career_interests" className="form-input" value={form.career_interests} onChange={handleChange} placeholder="e.g. Backend Engineering, AI Research" />
-          </div>
-        </div>
+        <ChipSelector
+          label="Opportunity Categories You Want First"
+          options={OPPORTUNITY_TYPE_OPTIONS}
+          selectedArray={form.interests}
+          onToggle={(v) => toggleArrayValue('interests', v)}
+        />
+
+        <ChipSelector
+          label="Career Tracks & Focus Areas"
+          options={CAREER_OPTIONS}
+          selectedArray={form.career_interests}
+          onToggle={(v) => toggleArrayValue('career_interests', v)}
+        />
 
         <div className="grid-2">
           <div className="form-group">
             <label className="form-label">Preferred Location</label>
-            <input name="preferred_location" className="form-input" value={form.preferred_location} onChange={handleChange} placeholder="e.g. Addis Ababa / Remote" />
+            <select name="preferred_location" className="form-select" value={form.preferred_location} onChange={handleChange}>
+              <option value="">Select preferred location...</option>
+              {LOCATION_OPTIONS.map((loc) => (
+                <option key={loc} value={loc}>{loc}</option>
+              ))}
+            </select>
           </div>
           <div className="form-group">
             <label className="form-label">Organization (if Provider)</label>
