@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   ResponsiveContainer,
   BarChart,
@@ -28,6 +29,8 @@ import {
   Users,
   MessageSquarePlus,
   FolderKanban,
+  BarChart3,
+  History,
 } from 'lucide-react';
 import { adminService, opportunityService } from '../services/api';
 import { useToast } from '../context/ToastContext';
@@ -60,8 +63,10 @@ const EMPTY_OPP_FORM = {
 
 export function AdminDashboardPage() {
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get('tab') || 'overview';
+  const setTab = (nextTab) => setSearchParams({ tab: nextTab });
 
-  const [tab, setTab] = useState('overview');
   const [overview, setOverview] = useState(null);
   const [opportunities, setOpportunities] = useState([]);
   const [oppSearch, setOppSearch] = useState('');
@@ -75,9 +80,20 @@ export function AdminDashboardPage() {
   const [requestsData, setRequestsData] = useState({ items: [], insights: null });
   const [categories, setCategories] = useState([]);
   const [sources, setSources] = useState([]);
+  const [activityLogs, setActivityLogs] = useState([]);
   const [schedulerMeta, setSchedulerMeta] = useState({ enabled: false, cron: '' });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [requestDecisionModal, setRequestDecisionModal] = useState(null);
+  const [decisionReason, setDecisionReason] = useState('');
+  const [publishTitle, setPublishTitle] = useState('');
+  const [publishOrg, setPublishOrg] = useState('');
+  const [publishUrl, setPublishUrl] = useState('');
+
+  const [userActionModal, setUserActionModal] = useState(null);
+  const [userCriteria, setUserCriteria] = useState('Duplicate Account');
+  const [userActionReason, setUserActionReason] = useState('');
 
   // Modal states so lists remain spacious and un-compacted
   const [createOppOpen, setCreateOppOpen] = useState(false);
@@ -102,7 +118,7 @@ export function AdminDashboardPage() {
     setLoading(true);
     setError('');
     try {
-      const [ovRes, oppRes, subRes, usrRes, reqRes, catRes, srcRes] = await Promise.all([
+      const [ovRes, oppRes, subRes, usrRes, reqRes, catRes, srcRes, logRes] = await Promise.all([
         adminService.overview(),
         adminService.opportunities({ search: oppSearch, limit: 50 }),
         adminService.submissions({ limit: 50 }),
@@ -116,6 +132,7 @@ export function AdminDashboardPage() {
         adminService.requests({ limit: 50 }),
         adminService.categories(),
         adminService.sources(),
+        adminService.activityLogs({ limit: 40 }),
       ]);
       setOverview(ovRes.data);
       setOpportunities(oppRes.data || []);
@@ -124,6 +141,7 @@ export function AdminDashboardPage() {
       setRequestsData({ items: reqRes.data || [], insights: reqRes.insights || null });
       setCategories(catRes.data || []);
       setSources(srcRes.data || []);
+      setActivityLogs(logRes.data || []);
       setSchedulerMeta({
         enabled: Boolean(srcRes.scheduler_enabled),
         cron: srcRes.scheduler_cron || '0 */12 * * *',
@@ -178,10 +196,39 @@ export function AdminDashboardPage() {
     }
   };
 
-  const handleDeleteOpp = async (id) => {
+  const handleToggleArchiveOpp = async (opp) => {
+    const nextStatus = opp.publication_status === 'archived' ? 'published' : 'archived';
     try {
-      await opportunityService.remove(id);
-      showToast('Opportunity deleted.');
+      await opportunityService.update(opp.id, { publication_status: nextStatus });
+      showToast(nextStatus === 'archived' ? 'Opportunity archived.' : 'Opportunity published.');
+      loadAllAdminData();
+    } catch (err) {
+      showToast(err.message, 'error');
+    }
+  };
+
+  const handleSubmitRequestDecision = async (e) => {
+    e.preventDefault();
+    if (!requestDecisionModal) return;
+    const { request, decision } = requestDecisionModal;
+    try {
+      const payload =
+        decision === 'rejected'
+          ? { decision: 'rejected', reason: decisionReason }
+          : {
+              decision: 'published',
+              reason: decisionReason || 'Published to live opportunities.',
+              opportunity: {
+                title: publishTitle,
+                organization: publishOrg,
+                application_url: publishUrl,
+                source_url: publishUrl,
+              },
+            };
+      const res = await adminService.decideRequest(request.id, payload);
+      showToast(res.message || 'Request decision recorded.');
+      setRequestDecisionModal(null);
+      setDecisionReason('');
       loadAllAdminData();
     } catch (err) {
       showToast(err.message, 'error');
@@ -285,18 +332,31 @@ export function AdminDashboardPage() {
   const handleUserUpdate = async (userId, updates) => {
     try {
       await adminService.updateUser(userId, updates);
-      showToast('User account updated.');
+      showToast('User account updated and user notified.');
       loadAllAdminData();
     } catch (err) {
       showToast(err.message, 'error');
     }
   };
 
-  const handleDeleteUser = async (user) => {
-    if (!window.confirm(`Delete user "${user.email}"?`)) return;
+  const handleSubmitUserAction = async (e) => {
+    e.preventDefault();
+    if (!userActionModal) return;
+    const { user, action } = userActionModal;
     try {
-      const res = await adminService.deleteUser(user.id);
-      showToast(res.message);
+      if (action === 'deactivate') {
+        const combined = [userCriteria, userActionReason].filter((x) => x && x.trim()).join(' — ');
+        await adminService.updateUser(user.id, { is_active: false, reason: combined });
+        showToast(`User ${user.email} deactivated and notified.`);
+      } else if (action === 'delete') {
+        const res = await adminService.deleteUser(user.id, {
+          criteria: userCriteria,
+          reason: userActionReason,
+        });
+        showToast(res.message);
+      }
+      setUserActionModal(null);
+      setUserActionReason('');
       loadAllAdminData();
     } catch (err) {
       showToast(err.message, 'error');
@@ -354,23 +414,30 @@ export function AdminDashboardPage() {
   const charts = overview?.charts || {};
 
   const navItems = [
-    { key: 'overview', label: 'Overview & Insights', icon: LayoutDashboard },
+    { key: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
+    { key: 'users', label: 'User Management', count: metrics.total_users || 0, icon: Users },
     { key: 'submissions', label: 'Submissions Queue', count: metrics.pending_submissions || 0, icon: Inbox },
     { key: 'opportunities', label: 'Opportunities', count: opportunities.length, icon: Briefcase },
-    { key: 'sources', label: 'Auto Collection', count: sources.length, icon: Bot },
-    { key: 'users', label: 'User Management', count: metrics.total_users || 0, icon: Users },
     { key: 'requests', label: 'User Requests', count: metrics.open_requests || 0, icon: MessageSquarePlus },
+    { key: 'analytics', label: 'Reports & Analytics', icon: BarChart3 },
+    { key: 'sources', label: 'Auto Collection', count: sources.length, icon: Bot },
     { key: 'categories', label: 'Categories', count: categories.length, icon: FolderKanban },
+    { key: 'activity', label: 'Activity Log', count: activityLogs.length, icon: History },
   ];
+
+  const activeNav = navItems.find((n) => n.key === tab) || navItems[0];
 
   return (
     <div className="container section">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.75rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', marginBottom: '1.5rem' }}>
         <div>
           <span className="badge badge-gold">Administrator Control Center</span>
-          <h1 style={{ marginTop: '0.35rem' }}>Platform Overview & Moderation</h1>
+          <h1 style={{ marginTop: '0.35rem' }}>{activeNav.label}</h1>
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('categories')}>
+            <FolderKanban size={15} /> Categories ({categories.length})
+          </button>
           <button type="button" className="btn btn-outline btn-sm" onClick={handleArchiveExpired}>
             <Archive size={15} /> Archive Expired
           </button>
@@ -380,36 +447,8 @@ export function AdminDashboardPage() {
         </div>
       </div>
 
-      <div className="admin-shell">
-        {/* Clean Left Sidebar */}
-        <aside className="card admin-sidebar" style={{ padding: '0.75rem' }}>
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                className={`admin-nav-btn ${tab === item.key ? 'active' : ''}`}
-                onClick={() => setTab(item.key)}
-              >
-                <span style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
-                  <Icon size={16} /> {item.label}
-                </span>
-                {typeof item.count === 'number' && (
-                  <span
-                    className={`badge ${tab === item.key ? 'badge-gold' : 'badge-neutral'}`}
-                    style={{ fontSize: '0.72rem' }}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </aside>
-
-        {/* Main Content Panel */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minWidth: 0 }}>
+      {/* Main Content Panel (Section navigation is on the left SidebarRail) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', minWidth: 0 }}>
           {tab === 'overview' && (
             <>
               <div className="grid-4">
@@ -437,6 +476,45 @@ export function AdminDashboardPage() {
                 </div>
               </div>
 
+              <div className="grid-2">
+                <div className="card">
+                  <h3 style={{ marginBottom: '0.75rem' }}>Quick Workspace Actions</h3>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('users')}>
+                      User Management ({metrics.total_users || 0})
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('submissions')}>
+                      Review Submissions ({metrics.pending_submissions || 0})
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('requests')}>
+                      Review Requests ({metrics.open_requests || 0})
+                    </button>
+                    <button type="button" className="btn btn-outline btn-sm" onClick={() => setTab('analytics')}>
+                      Reports &amp; Analytics
+                    </button>
+                  </div>
+                </div>
+
+                <div className="card">
+                  <h3 style={{ marginBottom: '0.75rem' }}>Recent Admin Activity</h3>
+                  {activityLogs.length === 0 ? (
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>No admin activity recorded yet.</p>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
+                      {activityLogs.slice(0, 4).map((log) => (
+                        <div key={log.id} style={{ fontSize: '0.84rem', borderBottom: '1px solid var(--card-border)', paddingBottom: '0.35rem' }}>
+                          <strong>{log.action}</strong> — {log.details}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {tab === 'analytics' && (
+            <>
               <div className="grid-2">
                 <div className="card">
                   <h4 style={{ marginBottom: '0.75rem' }}>Users by Academic Field</h4>
@@ -658,8 +736,13 @@ export function AdminDashboardPage() {
                             <button type="button" className="btn btn-outline btn-sm" onClick={() => handleToggleFeatured(opp)} title="Toggle Featured">
                               <Star size={14} fill={opp.is_featured ? 'currentColor' : 'none'} />
                             </button>
-                            <button type="button" className="btn btn-danger btn-sm" onClick={() => handleDeleteOpp(opp.id)} title="Delete">
-                              <Trash2 size={14} />
+                            <button
+                              type="button"
+                              className="btn btn-outline btn-sm"
+                              onClick={() => handleToggleArchiveOpp(opp)}
+                              title={opp.publication_status === 'archived' ? 'Republish' : 'Archive'}
+                            >
+                              <Archive size={14} /> {opp.publication_status === 'archived' ? 'Publish' : 'Archive'}
                             </button>
                           </div>
                         </td>
@@ -809,34 +892,48 @@ export function AdminDashboardPage() {
                           Saved: {u.saved_count} · Tracked: {u.applications_count}
                         </td>
                         <td>
-                          <select
-                            className="form-select"
-                            style={{ width: 'auto', padding: '0.38rem 0.65rem' }}
-                            value={u.role}
-                            onChange={(e) => handleUserUpdate(u.id, { role: e.target.value })}
-                          >
-                            <option value="student">student</option>
-                            <option value="opportunity_provider">opportunity_provider</option>
-                            <option value="admin">admin</option>
-                          </select>
+                          <span className="badge badge-neutral">{u.role}</span>
                         </td>
                         <td>
-                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
-                            <button
-                              type="button"
-                              className={`btn btn-sm ${u.is_active ? 'btn-outline' : 'btn-danger'}`}
-                              onClick={() => handleUserUpdate(u.id, { is_active: !u.is_active })}
-                            >
-                              {u.is_active ? 'Active' : 'Deactivated'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-sm"
-                              onClick={() => handleDeleteUser(u)}
-                              title="Delete duplicate or test user"
-                            >
-                              <Trash2 size={13} />
-                            </button>
+                          <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                            {u.is_active ? (
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-sm"
+                                disabled={u.role === 'admin'}
+                                onClick={() => {
+                                  setUserCriteria('Policy Violation');
+                                  setUserActionReason('');
+                                  setUserActionModal({ user: u, action: 'deactivate' });
+                                }}
+                              >
+                                Active (Deactivate)
+                              </button>
+                            ) : (
+                              <>
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-sm"
+                                  onClick={() => handleUserUpdate(u.id, { is_active: true })}
+                                >
+                                  Reactivate
+                                </button>
+                                {u.role !== 'admin' && (
+                                  <button
+                                    type="button"
+                                    className="btn btn-danger btn-sm"
+                                    onClick={() => {
+                                      setUserCriteria('Duplicate Account');
+                                      setUserActionReason('');
+                                      setUserActionModal({ user: u, action: 'delete' });
+                                    }}
+                                    title="Delete deactivated user (criteria required)"
+                                  >
+                                    <Trash2 size={13} /> Delete
+                                  </button>
+                                )}
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>
@@ -851,16 +948,17 @@ export function AdminDashboardPage() {
             <div className="card">
               <h3 style={{ marginBottom: '0.35rem' }}>User Opportunity Requests</h3>
               <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
-                Requests from students showing which categories and fields they need most.
+                Review full student request details and either publish directly to Opportunities or reject with a recorded reason.
               </p>
               <div className="table-wrap">
                 <table className="data-table">
                   <thead>
                     <tr>
                       <th>Requester</th>
-                      <th>Category & Field</th>
-                      <th>Location / Level</th>
-                      <th>Status</th>
+                      <th>Request Details</th>
+                      <th>Location / Level / Skills</th>
+                      <th>Status &amp; Decision</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -871,30 +969,110 @@ export function AdminDashboardPage() {
                           <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{r.user_email}</div>
                         </td>
                         <td>
-                          <strong>{r.requested_type || r.category_name}</strong> · {r.academic_field}
+                          <strong>{r.preferred_type || r.requested_type || r.category_name}</strong> · {r.academic_field}
+                          {r.organization && (
+                            <div style={{ fontSize: '0.82rem' }}>Org: {r.organization}</div>
+                          )}
                           {r.description && <div style={{ fontSize: '0.82rem', color: 'var(--text-muted)' }}>{r.description}</div>}
+                          {r.reference_url && (
+                            <a href={r.reference_url} target="_blank" rel="noopener noreferrer" style={{ fontSize: '0.8rem', color: 'var(--color-vibrant-emerald)' }}>
+                              Reference Link →
+                            </a>
+                          )}
                         </td>
                         <td style={{ fontSize: '0.85rem' }}>
-                          {r.preferred_location || 'Any'} · {r.education_level || 'Any'}
+                          <div>{r.preferred_location || r.location || 'Any'} · {r.education_level || 'Any'}</div>
+                          {Array.isArray(r.skills) && r.skills.length > 0 && (
+                            <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                              Skills: {r.skills.join(', ')}
+                            </div>
+                          )}
                         </td>
                         <td>
-                          <select
-                            className="form-select"
-                            style={{ width: 'auto' }}
-                            value={r.status}
-                            onChange={(e) => handleRequestStatus(r.id, e.target.value)}
-                          >
-                            <option value="Open">Open</option>
-                            <option value="In Review">In Review</option>
-                            <option value="Fulfilled">Fulfilled</option>
-                            <option value="Closed">Closed</option>
-                          </select>
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                            <StatusBadge status={r.status} />
+                            {r.decision && r.decision !== 'pending' && (
+                              <span className={`badge ${r.decision === 'published' ? 'badge-emerald' : 'badge-danger'}`}>
+                                {r.decision === 'published' ? 'Published' : 'Rejected'}
+                              </span>
+                            )}
+                            {r.decision_reason && (
+                              <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{r.decision_reason}</span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => {
+                                setPublishTitle(`${r.academic_field} ${r.preferred_type || r.requested_type || 'Opportunity'}`);
+                                setPublishOrg(r.organization || 'Menged Partner');
+                                setPublishUrl(r.reference_url || 'https://www.linkedin.com/jobs/');
+                                setDecisionReason('');
+                                setRequestDecisionModal({ request: r, decision: 'published' });
+                              }}
+                            >
+                              <Check size={14} /> Publish
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-danger btn-sm"
+                              onClick={() => {
+                                setDecisionReason('');
+                                setRequestDecisionModal({ request: r, decision: 'rejected' });
+                              }}
+                            >
+                              <X size={14} /> Reject
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
+            </div>
+          )}
+
+          {tab === 'activity' && (
+            <div className="card">
+              <h3 style={{ marginBottom: '0.35rem' }}>Admin Activity Log</h3>
+              <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                Audit trail of administrator actions, request decisions, and account updates.
+              </p>
+              {activityLogs.length === 0 ? (
+                <p style={{ color: 'var(--text-muted)' }}>No activity recorded yet.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Timestamp</th>
+                        <th>Admin</th>
+                        <th>Action</th>
+                        <th>Details &amp; Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {activityLogs.map((log) => (
+                        <tr key={log.id}>
+                          <td style={{ fontSize: '0.82rem', whiteSpace: 'nowrap' }}>
+                            {new Date(log.created_at).toLocaleString()}
+                          </td>
+                          <td style={{ fontSize: '0.85rem' }}>{log.admin_name || log.admin_email || 'Admin'}</td>
+                          <td><span className="badge badge-neutral">{log.action}</span></td>
+                          <td style={{ fontSize: '0.85rem' }}>
+                            <div>{log.details}</div>
+                            {log.reason && <div style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>Reason: {log.reason}</div>}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
           )}
 
@@ -953,7 +1131,6 @@ export function AdminDashboardPage() {
             </div>
           )}
         </div>
-      </div>
 
       {/* CREATE OPPORTUNITY MODAL */}
       <Modal isOpen={createOppOpen} onClose={() => setCreateOppOpen(false)} title="Publish New Official Opportunity">
@@ -1167,6 +1344,155 @@ export function AdminDashboardPage() {
             <button type="submit" className="btn btn-primary btn-sm">Create Category</button>
           </div>
         </form>
+      </Modal>
+
+      {/* REQUEST DECISION MODAL */}
+      <Modal
+        isOpen={Boolean(requestDecisionModal)}
+        onClose={() => setRequestDecisionModal(null)}
+        title={
+          requestDecisionModal?.decision === 'published'
+            ? 'Publish Request to Opportunities'
+            : 'Reject Opportunity Request'
+        }
+      >
+        {requestDecisionModal && (
+          <form onSubmit={handleSubmitRequestDecision}>
+            {requestDecisionModal.decision === 'published' ? (
+              <>
+                <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+                  This will publish a live opportunity and mark the student&apos;s request as{' '}
+                  <strong>Fulfilled / Published</strong>.
+                </p>
+                <div className="form-group">
+                  <label className="form-label">Opportunity Title *</label>
+                  <input
+                    className="form-input"
+                    required
+                    value={publishTitle}
+                    onChange={(e) => setPublishTitle(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Organization *</label>
+                  <input
+                    className="form-input"
+                    required
+                    value={publishOrg}
+                    onChange={(e) => setPublishOrg(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Official Application URL *</label>
+                  <input
+                    type="url"
+                    className="form-input"
+                    required
+                    value={publishUrl}
+                    onChange={(e) => setPublishUrl(e.target.value)}
+                  />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Decision Note (optional)</label>
+                  <input
+                    className="form-input"
+                    value={decisionReason}
+                    onChange={(e) => setDecisionReason(e.target.value)}
+                    placeholder="e.g. Verified and published to opportunities directory"
+                  />
+                </div>
+              </>
+            ) : (
+              <div className="form-group">
+                <label className="form-label">Rejection Reason (required) *</label>
+                <textarea
+                  rows={3}
+                  className="form-textarea"
+                  required
+                  value={decisionReason}
+                  onChange={(e) => setDecisionReason(e.target.value)}
+                  placeholder="Explain why this request cannot be published..."
+                />
+              </div>
+            )}
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => setRequestDecisionModal(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className={`btn btn-sm ${
+                  requestDecisionModal.decision === 'published' ? 'btn-primary' : 'btn-danger'
+                }`}
+              >
+                {requestDecisionModal.decision === 'published'
+                  ? 'Confirm & Publish Opportunity'
+                  : 'Confirm Rejection'}
+              </button>
+            </div>
+          </form>
+        )}
+      </Modal>
+      {/* USER CRITERIA ACTION MODAL */}
+      <Modal
+        isOpen={Boolean(userActionModal)}
+        onClose={() => setUserActionModal(null)}
+        title={
+          userActionModal?.action === 'delete'
+            ? 'Delete Deactivated User (Criteria Required)'
+            : 'Deactivate User & Notify'
+        }
+      >
+        {userActionModal && (
+          <form onSubmit={handleSubmitUserAction}>
+            <p style={{ fontSize: '0.88rem', color: 'var(--text-muted)', marginBottom: '1rem' }}>
+              Target account: <strong>{userActionModal.user.email}</strong>.{' '}
+              {userActionModal.action === 'deactivate'
+                ? 'The user will be notified and shown this reason if they attempt to sign in.'
+                : 'Permanent deletion is only permitted for deactivated accounts that meet a recorded criterion.'}
+            </p>
+            <div className="form-group">
+              <label className="form-label">Criteria *</label>
+              <select
+                className="form-select"
+                value={userCriteria}
+                onChange={(e) => setUserCriteria(e.target.value)}
+              >
+                <option value="Duplicate Account">Duplicate Account</option>
+                <option value="Fake / Spam Account">Fake / Spam Account</option>
+                <option value="Policy Violation">Policy Violation</option>
+                <option value="User Requested Deletion">User Requested Deletion</option>
+                <option value="Inactive Test Account">Inactive Test Account</option>
+              </select>
+            </div>
+            <div className="form-group">
+              <label className="form-label">
+                Additional Details {userActionModal.action === 'deactivate' ? '*' : '(optional)'}
+              </label>
+              <textarea
+                rows={3}
+                className="form-textarea"
+                required={userActionModal.action === 'deactivate'}
+                value={userActionReason}
+                onChange={(e) => setUserActionReason(e.target.value)}
+                placeholder="Explain the reason clearly so the user and audit log have full context..."
+              />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => setUserActionModal(null)}>
+                Cancel
+              </button>
+              <button type="submit" className="btn btn-danger btn-sm">
+                {userActionModal.action === 'delete' ? 'Confirm Permanent Delete' : 'Deactivate & Notify User'}
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
     </div>
   );
