@@ -160,17 +160,192 @@ WHERE NOT EXISTS (
     SELECT 1 FROM opportunities o WHERE o.title = v.title AND o.organization = v.organization
 );
 
--- 3. Default Automated Collection Sources
+-- 3. Default Automated Collection Sources (Every Category Covered)
 INSERT INTO collection_sources (name, source_kind, feed_url, default_category_id, default_field, keyword_filters, auto_publish, is_active)
 SELECT
-    'ReliefWeb Ethiopia Jobs & Internships API',
-    'json_api',
-    'https://api.reliefweb.int/v1/jobs?appname=menged-edu&filter[field]=country.name&filter[value]=Ethiopia&limit=10',
+    v.name,
+    v.source_kind,
+    v.feed_url,
     c.id,
-    'Development & Technology',
-    ARRAY['intern', 'junior', 'graduate', 'fellow', 'technology', 'data', 'software', 'officer'],
-    FALSE,
+    v.default_field,
+    v.keyword_filters,
+    v.auto_publish,
     TRUE
-FROM categories c
-WHERE c.name = 'Internships'
+FROM (
+    VALUES
+        (
+            'ReliefWeb Ethiopia Jobs & Internships RSS',
+            'rss',
+            'https://reliefweb.int/jobs/rss.xml?country=86',
+            'Internships',
+            'Development & Technology',
+            ARRAY['intern', 'junior', 'graduate', 'fellow', 'technology', 'data', 'software', 'officer'],
+            FALSE
+        ),
+        (
+            'Remotive Remote Software & Tech Jobs API',
+            'json_api',
+            'https://remotive.com/api/remote-jobs?category=software-dev&limit=12',
+            'Remote jobs',
+            'Software Engineering',
+            ARRAY['developer', 'engineer', 'frontend', 'backend', 'full-stack', 'python', 'react', 'node'],
+            FALSE
+        ),
+        (
+            'Arbeitnow Global Tech & Graduate API',
+            'json_api',
+            'https://www.arbeitnow.com/api/job-board-api',
+            'Graduate Programs',
+            'Computer Science',
+            ARRAY['junior', 'graduate', 'intern', 'software', 'data', 'cloud', 'remote'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Scholarships & Fellowships RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/scholarships/feed/',
+            'Scholarships',
+            'Computer Science & Engineering',
+            ARRAY['scholarship', 'tech', 'stem', 'computer', 'engineering', 'data', 'ai'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Fellowships RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/fellowships/feed/',
+            'Fellowships',
+            'Technology & Leadership',
+            ARRAY['fellowship', 'tech', 'digital', 'innovation', 'africa', 'youth'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Trainings & Bootcamps RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/trainings/feed/',
+            'Training programs',
+            'Software & Digital Skills',
+            ARRAY['training', 'bootcamp', 'workshop', 'coding', 'digital', 'cloud', 'ai'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Competitions & Hackathons RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/competitions/feed/',
+            'Competitions & Hackathons',
+            'Software & Innovation',
+            ARRAY['hackathon', 'competition', 'challenge', 'innovation', 'tech', 'startup'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Volunteering & Youth RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/internships-volunteering/feed/',
+            'Volunteering',
+            'Community & Tech',
+            ARRAY['volunteer', 'mentor', 'community', 'tech', 'digital'],
+            FALSE
+        ),
+        (
+            'Opportunities For Africans — Conferences & Summits RSS',
+            'rss',
+            'https://www.opportunitiesforafricans.com/category/conferences/feed/',
+            'Conferences & Events',
+            'Technology & Research',
+            ARRAY['conference', 'summit', 'forum', 'tech', 'ai', 'africa'],
+            FALSE
+        )
+) AS v(name, source_kind, feed_url, cat_name, default_field, keyword_filters, auto_publish)
+JOIN categories c ON c.name = v.cat_name
 ON CONFLICT (feed_url) DO NOTHING;
+
+-- 4. Curated LinkedIn & Tech Opportunities across categories
+INSERT INTO opportunities (
+    title, organization, category_id, type, field, description, eligibility,
+    education_requirements, required_skills, work_arrangement, location,
+    deadline, application_instructions, source_url, application_url,
+    is_featured, publication_status, source_type
+)
+SELECT
+    v.title, v.organization, c.id, v.cat_name, v.field, v.description, v.eligibility,
+    v.education_requirements, v.required_skills, v.work_arrangement, v.location,
+    v.deadline::DATE, v.application_instructions, v.source_url, v.application_url,
+    v.is_featured, 'published', 'admin'
+FROM (
+    VALUES
+        (
+            'LinkedIn Tech Internships — Ethiopia & Remote',
+            'LinkedIn Jobs Network',
+            'Internships',
+            'Software Engineering',
+            'Curated LinkedIn directory of active software engineering, frontend, backend, and QA internships open to Ethiopian university students and recent graduates.',
+            'Undergraduate or recent graduate in Computer Science, Software Engineering, or IT.',
+            'B.Sc. in Progress or Graduate',
+            ARRAY['JavaScript', 'React', 'Node.js', 'Git', 'SQL'],
+            'Hybrid',
+            'Addis Ababa / Remote',
+            '2027-06-30',
+            'Sign in to LinkedIn, filter by Easy Apply or Company Site, and submit your tailored CV.',
+            'https://www.linkedin.com/jobs/search/?keywords=Software%20Intern&location=Ethiopia',
+            'https://www.linkedin.com/jobs/search/?keywords=Software%20Intern&location=Ethiopia',
+            TRUE
+        ),
+        (
+            'LinkedIn Junior & Remote Software Developer Roles',
+            'LinkedIn Global Remote',
+            'Remote jobs',
+            'Full-Stack Development',
+            'Verified remote junior and entry-level full-stack, React, Node.js, and Python developer positions sourced via LinkedIn.',
+            '1+ year project or internship experience in web development.',
+            'B.Sc. in Computer Science or equivalent portfolio',
+            ARRAY['React', 'Node.js', 'PostgreSQL', 'TypeScript', 'REST APIs'],
+            'Remote',
+            'Remote (Global)',
+            '2027-07-15',
+            'Apply via LinkedIn Jobs with an updated technical resume and GitHub portfolio.',
+            'https://www.linkedin.com/jobs/search/?keywords=Junior%20Software%20Developer&f_WT=2',
+            'https://www.linkedin.com/jobs/search/?keywords=Junior%20Software%20Developer&f_WT=2',
+            TRUE
+        ),
+        (
+            'African Tech & AI Innovation Hackathon',
+            'Africa Tech Summit',
+            'Competitions & Hackathons',
+            'Artificial Intelligence & Data',
+            'Continental hackathon challenging student and early-career engineering teams to build scalable AI, fintech, and civic-tech solutions.',
+            'Open to university students and developers across Africa in teams of 2-4.',
+            'Open to University Students & Developers',
+            ARRAY['Python', 'Machine Learning', 'React', 'APIs'],
+            'Hybrid',
+            'Addis Ababa / Online',
+            '2027-05-20',
+            'Register your team online and submit a working prototype repository before the deadline.',
+            'https://www.linkedin.com/jobs/search/?keywords=Tech%20Graduate%20Program',
+            'https://www.linkedin.com/jobs/search/?keywords=Tech%20Graduate%20Program',
+            FALSE
+        ),
+        (
+            'LinkedIn Cloud & Cybersecurity Graduate Trainee Program',
+            'LinkedIn Graduate Network',
+            'Graduate Programs',
+            'Cloud & Cybersecurity',
+            'Structured 12-month rotational graduate program covering AWS/GCP cloud infrastructure, DevOps CI/CD, and application security.',
+            'Recent graduates (0-2 years experience) in CS, IT, or Electrical Engineering.',
+            'B.Sc. in CS, Software Engineering, or IT',
+            ARRAY['Linux', 'Docker', 'AWS', 'Networking', 'Python'],
+            'Hybrid',
+            'Addis Ababa',
+            '2027-06-15',
+            'Apply through LinkedIn Graduate Jobs with academic transcript and CV.',
+            'https://www.linkedin.com/jobs/search/?keywords=Graduate%20Software%20Engineer&location=Ethiopia',
+            'https://www.linkedin.com/jobs/search/?keywords=Graduate%20Software%20Engineer&location=Ethiopia',
+            FALSE
+        )
+) AS v(
+    title, organization, cat_name, field, description, eligibility,
+    education_requirements, required_skills, work_arrangement, location,
+    deadline, application_instructions, source_url, application_url, is_featured
+)
+JOIN categories c ON c.name = v.cat_name
+WHERE NOT EXISTS (
+    SELECT 1 FROM opportunities o WHERE o.title = v.title AND o.organization = v.organization
+);
