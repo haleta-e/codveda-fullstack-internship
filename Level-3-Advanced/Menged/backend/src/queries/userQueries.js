@@ -213,11 +213,43 @@ const updateUserProfile = async (userId, payload) => {
   return getUserProfileByUserId(userId);
 };
 
+const findUserWithPasswordById = async (id) => {
+  const result = await db.query(
+    `SELECT id, name, username, email, password_hash, role, is_active FROM users WHERE id = $1;`,
+    [id]
+  );
+  return result.rows[0] || null;
+};
+
+const updateAccountBasic = async (id, { name, username }) => {
+  const result = await db.query(
+    `UPDATE users
+     SET
+       name = COALESCE($1, name),
+       username = COALESCE($2, username),
+       updated_at = NOW()
+     WHERE id = $3
+     RETURNING id, name, username, email, role, organization_name, is_active, created_at, updated_at;`,
+    [name ? name.trim() : null, username ? username.trim().toLowerCase() : null, id]
+  );
+  return result.rows[0] || null;
+};
+
+const updateUserPassword = async (id, passwordHash) => {
+  await db.query(
+    `UPDATE users SET password_hash = $1, updated_at = NOW() WHERE id = $2;`,
+    [passwordHash, id]
+  );
+};
+
 module.exports = {
   findUserByIdentifier,
   findUserByEmail,
   findUserByUsername,
   findUserById,
+  findUserWithPasswordById,
+  updateAccountBasic,
+  updateUserPassword,
   createUserWithProfile,
   computeProfileCompletion,
   getUserProfileByUserId,

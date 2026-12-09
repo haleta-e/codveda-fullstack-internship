@@ -188,9 +188,85 @@ const getMe = async (req, res) => {
   });
 };
 
+const updateAccount = async (req, res, next) => {
+  try {
+    const { name, username } = req.body;
+    if (name !== undefined && (!String(name).trim() || String(name).trim().length < 2)) {
+      return res.status(400).json({ success: false, message: 'Full name must be at least 2 characters.' });
+    }
+    if (username !== undefined && String(username).trim() !== '') {
+      const cleanU = String(username).trim();
+      if (!/^[a-zA-Z0-9._-]{3,40}$/.test(cleanU)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Username must be 3-40 characters (letters, numbers, ., _, -).',
+        });
+      }
+      const existing = await userQueries.findUserByUsername(cleanU);
+      if (existing && existing.id !== req.user.id) {
+        return res.status(409).json({ success: false, message: 'This username is already taken.' });
+      }
+    }
+
+    const updated = await userQueries.updateAccountBasic(req.user.id, { name, username });
+    res.status(200).json({
+      success: true,
+      message: 'Account settings updated.',
+      data: { user: { ...req.user, ...updated } },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'Current password and new password are required.',
+      });
+    }
+    if (String(newPassword).length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters long.',
+      });
+    }
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be different from your current password.',
+      });
+    }
+
+    const userRecord = await userQueries.findUserWithPasswordById(req.user.id);
+    if (!userRecord) {
+      return res.status(404).json({ success: false, message: 'User not found.' });
+    }
+    const isMatch = await bcrypt.compare(currentPassword, userRecord.password_hash);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, message: 'Current password is incorrect.' });
+    }
+
+    const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await userQueries.updateUserPassword(req.user.id, newHash);
+
+    res.status(200).json({
+      success: true,
+      message: 'Password changed successfully.',
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 module.exports = {
   register,
   login,
   logout,
   getMe,
+  updateAccount,
+  changePassword,
 };
