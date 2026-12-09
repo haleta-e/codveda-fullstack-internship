@@ -12,10 +12,14 @@ const createRequest = async (req, res, next) => {
     const {
       category_id,
       requested_type,
+      preferred_type,
       academic_field,
+      organization,
+      location,
       preferred_location,
       education_level,
       skills,
+      reference_url,
       description,
     } = req.body;
 
@@ -27,20 +31,24 @@ const createRequest = async (req, res, next) => {
     }
 
     let resolvedCategory = null;
-    if (category_id || requested_type) {
+    if (category_id || requested_type || preferred_type) {
       resolvedCategory = await opportunityQueries.resolveCategory({
         category_id,
-        type: requested_type,
+        type: preferred_type || requested_type,
       });
     }
 
     const created = await requestQueries.createOpportunityRequest(req.user.id, {
       category_id: resolvedCategory ? resolvedCategory.id : null,
-      requested_type: resolvedCategory ? resolvedCategory.name : requested_type?.trim() || null,
+      requested_type: resolvedCategory ? resolvedCategory.name : (preferred_type || requested_type)?.trim() || null,
+      preferred_type: (preferred_type || requested_type)?.trim() || null,
       academic_field: academic_field.trim(),
-      preferred_location: preferred_location?.trim() || null,
+      organization: organization?.trim() || null,
+      location: location?.trim() || null,
+      preferred_location: (preferred_location || location)?.trim() || null,
       education_level: education_level?.trim() || null,
       skills: normalizeStringArray(skills),
+      reference_url: reference_url?.trim() || null,
       description: description?.trim() || null,
     });
 
