@@ -67,6 +67,10 @@ const migrateDb = async () => {
     const level3Sql = fs.readFileSync(path.join(DB_DIR, 'migrate_from_level2.sql'), 'utf8');
     await db.query(level3Sql);
 
+    console.log('Applying platform upgrades migration (idempotent)...');
+    const v4Sql = fs.readFileSync(path.join(DB_DIR, 'migrate_v4_upgrades.sql'), 'utf8');
+    await db.query(v4Sql);
+
     console.log('Cleaning any legacy placeholder URLs and applying seed.sql...');
     await db.query(`DELETE FROM opportunities WHERE source_url LIKE '%example.com%' OR application_url LIKE '%example.com%';`);
     const seedSql = fs.readFileSync(path.join(DB_DIR, 'seed.sql'), 'utf8');
