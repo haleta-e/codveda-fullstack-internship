@@ -64,7 +64,15 @@ const parseJsonApiItems = async (feedUrl) => {
       throw new Error(`HTTP ${response.status} from source API`);
     }
     const json = await response.json();
-    const rawItems = Array.isArray(json) ? json : Array.isArray(json.data) ? json.data : Array.isArray(json.items) ? json.items : [];
+    const rawItems = Array.isArray(json)
+      ? json
+      : Array.isArray(json.data)
+      ? json.data
+      : Array.isArray(json.jobs)
+      ? json.jobs
+      : Array.isArray(json.items)
+      ? json.items
+      : [];
 
     return rawItems.map((entry) => {
       // ReliefWeb format places attributes inside entry.fields
@@ -74,12 +82,12 @@ const parseJsonApiItems = async (feedUrl) => {
 
       return {
         title: fields.title || entry.title || 'Untitled Opportunity',
-        organization: fields.organization || orgFromArray || 'Partner Organization',
+        organization: fields.company_name || fields.organization || orgFromArray || 'Partner Organization',
         description: stripHtml(fields.body || fields.description || fields.summary || fields.title || ''),
         source_url: fields.url || entry.href || fields.link || null,
         application_url: fields.application_url || fields.how_to_apply || fields.url || fields.link || null,
         deadline: fields.date?.closing || fields.deadline || null,
-        location: fields.location || countryFromArray || 'Ethiopia / Remote',
+        location: fields.candidate_required_location || fields.location || countryFromArray || 'Ethiopia / Remote',
       };
     });
   } finally {
