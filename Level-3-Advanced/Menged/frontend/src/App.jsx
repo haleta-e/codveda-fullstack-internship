@@ -8,6 +8,7 @@ import { NotificationProvider } from './context/NotificationContext';
 import { Navbar } from './components/common/Navbar';
 import { SidebarRail } from './components/common/SidebarRail';
 import { Footer } from './components/common/Footer';
+import { ScrollToTopButton } from './components/common/ScrollToTopButton';
 import { LoadingSpinner } from './components/common/LoadingSpinner';
 import { ProtectedRoute, PublicOnlyRoute, NonAdminPublicRoute } from './components/common/ProtectedRoute';
 
@@ -172,6 +173,7 @@ function AppShell() {
                       </Routes>
                     </Suspense>
                   </main>
+                  <ScrollToTopButton />
                   <Footer />
                 </div>
   );
