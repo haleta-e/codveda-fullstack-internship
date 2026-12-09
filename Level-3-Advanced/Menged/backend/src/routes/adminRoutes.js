@@ -28,6 +28,10 @@ router.delete('/users/:id', adminController.deleteUserAccount);
 // User opportunity requests
 router.get('/requests', adminController.listRequests);
 router.put('/requests/:id', adminController.updateRequestStatus);
+router.post('/requests/:id/decision', adminController.decideRequest);
+
+// Admin activity audit logs
+router.get('/activity-logs', adminController.getActivityLogs);
 
 // Category management
 router.get('/categories', adminController.listCategoriesAdmin);
