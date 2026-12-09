@@ -12,11 +12,16 @@ const SALT_ROUNDS = 12;
  */
 const register = async (req, res, next) => {
   try {
-    const { name, email, password, role, organization_name, avatar_style } = req.body;
+    const { name, username, email, password, role, organization_name, avatar_style } = req.body;
     const errors = [];
 
     if (!name || typeof name !== 'string' || name.trim().length < 2) {
       errors.push('Full name is required (at least 2 characters).');
+    }
+    if (username !== undefined && username !== null && String(username).trim() !== '') {
+      if (!/^[a-zA-Z0-9._-]{3,40}$/.test(String(username).trim())) {
+        errors.push('Username must be 3-40 characters (letters, numbers, ., _, -).');
+      }
     }
     if (!isValidEmail(email)) {
       errors.push('A valid email address is required.');
@@ -54,9 +59,20 @@ const register = async (req, res, next) => {
       });
     }
 
+    if (username && String(username).trim()) {
+      const existingUsername = await userQueries.findUserByUsername(username);
+      if (existingUsername) {
+        return res.status(409).json({
+          success: false,
+          message: 'This username is already taken.',
+        });
+      }
+    }
+
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
     const user = await userQueries.createUserWithProfile({
       name,
+      username: username ? String(username).trim() : null,
       email,
       passwordHash,
       role: requestedRole,
@@ -78,31 +94,35 @@ const register = async (req, res, next) => {
 };
 
 /**
- * Authenticates an existing user with email + password and sets an HTTP-only JWT cookie.
+ * Authenticates an existing user with email or username + password and sets an HTTP-only JWT cookie.
  * @route POST /api/auth/login
  */
 const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    if (!isValidEmail(email) || !password) {
+    const { identifier, email, password } = req.body;
+    const loginKey = (identifier || email || '').trim();
+    if (!loginKey || !password) {
       return res.status(400).json({
         success: false,
-        message: 'Valid email and password are required.',
+        message: 'Email or username and password are required.',
       });
     }
 
-    const userRecord = await userQueries.findUserByEmail(email);
+    const userRecord = await userQueries.findUserByIdentifier(loginKey);
     if (!userRecord) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password.',
+        message: 'Invalid credentials.',
       });
     }
 
     if (!userRecord.is_active) {
+      const reasonText = userRecord.status_reason
+        ? ` Reason: ${userRecord.status_reason}`
+        : '';
       return res.status(403).json({
         success: false,
-        message: 'Your account is currently deactivated. Please contact an administrator.',
+        message: `Your account is currently deactivated.${reasonText} Please contact an administrator.`,
       });
     }
 
@@ -110,13 +130,14 @@ const login = async (req, res, next) => {
     if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password.',
+        message: 'Invalid credentials.',
       });
     }
 
     const user = {
       id: userRecord.id,
       name: userRecord.name,
+      username: userRecord.username,
       email: userRecord.email,
       role: userRecord.role,
       organization_name: userRecord.organization_name,
