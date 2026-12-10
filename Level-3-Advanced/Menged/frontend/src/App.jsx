@@ -27,6 +27,7 @@ const SubmissionsPage = lazy(() => import('./pages/SubmissionsPage').then((m) =>
 const ProviderPortalPage = lazy(() => import('./pages/ProviderPortalPage').then((m) => ({ default: m.ProviderPortalPage })));
 const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const DocumentsPage = lazy(() => import('./pages/DocumentsPage').then((m) => ({ default: m.DocumentsPage })));
 
 function AppShell() {
   const { user } = useAuth();
@@ -103,6 +104,14 @@ function AppShell() {
                           element={
                             <ProtectedRoute allowedRoles={['student']}>
                               <ProfilePage />
+                            </ProtectedRoute>
+                          }
+                        />
+                        <Route
+                          path="/documents"
+                          element={
+                            <ProtectedRoute allowedRoles={['student']}>
+                              <DocumentsPage />
                             </ProtectedRoute>
                           }
                         />

@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Save, FolderLock } from 'lucide-react';
 import { userService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { LoadingSpinner } from '../components/common/LoadingSpinner';
 import { ErrorMessage } from '../components/common/ErrorMessage';
 import { MengedAvatar } from '../components/common/MengedAvatar';
-import { DocumentVaultPlaceholder } from '../components/dashboard/DocumentVaultPlaceholder';
 
 const FIELD_OPTIONS = [
   'Software Engineering',
@@ -328,8 +328,19 @@ export function ProfilePage() {
         </button>
       </form>
 
-      <div style={{ marginTop: '1.5rem' }}>
-        <DocumentVaultPlaceholder cvUrl={form.cv_url} portfolioUrl={form.portfolio_url} />
+      <div className="card" style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <FolderLock size={20} color="var(--color-vibrant-emerald)" />
+          <div>
+            <h3>Personal Document Vault (50 MB Encrypted)</h3>
+            <p style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+              Upload CVs, essays, report cards, transcripts, and certificates with searchable descriptions.
+            </p>
+          </div>
+        </div>
+        <Link to="/documents" className="btn btn-primary btn-sm">
+          Open My Documents →
+        </Link>
       </div>
     </div>
   );

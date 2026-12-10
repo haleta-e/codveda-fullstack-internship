@@ -8,6 +8,7 @@ import {
   BarChart3,
   Send,
   User,
+  FileText,
   Building2,
   Users,
   Inbox,
@@ -33,6 +34,7 @@ const STUDENT_LINKS = [
   { to: '/applications', label: 'Tracker', icon: ClipboardList },
   { to: '/analytics', label: 'Analytics', icon: BarChart3 },
   { to: '/submissions', label: 'Submit & Requests', icon: Send },
+  { to: '/documents', label: 'My Documents', icon: FileText },
   { to: '/profile', label: 'Profile', icon: User },
   { to: '/settings', label: 'Settings', icon: Settings },
 ];
