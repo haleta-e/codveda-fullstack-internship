@@ -285,6 +285,43 @@ export function AdminDashboardPage() {
     URL.revokeObjectURL(url);
   };
 
+  const handleExportOpportunitiesCsv = async () => {
+    try {
+      const res = await adminService.opportunities({ limit: 500 });
+      const list = res.data || opportunities || [];
+      if (list.length === 0) {
+        showToast('No opportunities to export.', 'warning');
+        return;
+      }
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = 'title,organization,type,field,work_arrangement,location,deadline,required_skills,application_url,description';
+      const rows = list.map((o) =>
+        [
+          esc(o.title),
+          esc(o.organization),
+          esc(o.type),
+          esc(o.field),
+          esc(o.work_arrangement),
+          esc(o.location),
+          esc(o.deadline ? String(o.deadline).slice(0, 10) : 'Rolling'),
+          esc(Array.isArray(o.required_skills) ? o.required_skills.join(', ') : ''),
+          esc(o.application_url),
+          esc(o.description),
+        ].join(',')
+      );
+      const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `menged-opportunities-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${list.length} opportunities to CSV.`);
+    } catch (err) {
+      showToast(err.message || 'Export failed.', 'error');
+    }
+  };
+
   const handleCreateOpportunity = async (e) => {
     e.preventDefault();
     try {
@@ -843,6 +880,9 @@ export function AdminDashboardPage() {
                     onChange={(e) => setOppSearch(e.target.value)}
                   />
                   <button type="button" className="btn btn-outline btn-sm" onClick={loadAllAdminData}>Search</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={handleExportOpportunitiesCsv}>
+                    Export CSV
+                  </button>
                   <button type="button" className="btn btn-outline btn-sm" onClick={() => setBulkOppOpen(true)}>
                     <Plus size={15} /> Bulk Add Multiple
                   </button>
