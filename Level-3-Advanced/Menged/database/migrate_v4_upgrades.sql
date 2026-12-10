@@ -24,14 +24,26 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_users_username_unique
 CREATE TABLE IF NOT EXISTS documents (
     id                SERIAL PRIMARY KEY,
     user_id           INTEGER      NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    doc_type          VARCHAR(40)  NOT NULL CHECK (doc_type IN ('cv', 'transcript', 'certificate', 'personal_statement', 'other')),
+    doc_type          VARCHAR(40)  NOT NULL,
     title             VARCHAR(180) NOT NULL,
+    description       TEXT,
     original_filename VARCHAR(255) NOT NULL,
     stored_filename   VARCHAR(255) NOT NULL,
     mime_type         VARCHAR(120) NOT NULL,
     file_size         INTEGER      NOT NULL,
+    iv                VARCHAR(64),
+    auth_tag          VARCHAR(64),
+    is_encrypted      BOOLEAN      NOT NULL DEFAULT FALSE,
     created_at        TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS description TEXT;
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS iv VARCHAR(64);
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS auth_tag VARCHAR(64);
+ALTER TABLE documents ADD COLUMN IF NOT EXISTS is_encrypted BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE documents DROP CONSTRAINT IF EXISTS documents_doc_type_check;
+ALTER TABLE documents ADD CONSTRAINT documents_doc_type_check
+    CHECK (doc_type IN ('cv', 'essay', 'report_card', 'transcript', 'certificate', 'personal_statement', 'other'));
 
 CREATE INDEX IF NOT EXISTS idx_documents_user
     ON documents(user_id, created_at DESC);
