@@ -118,6 +118,7 @@ export function AdminDashboardPage() {
   const [overview, setOverview] = useState(null);
   const [opportunities, setOpportunities] = useState([]);
   const [oppSearch, setOppSearch] = useState('');
+  const [oppStatusFilter, setOppStatusFilter] = useState('');
   const [submissions, setSubmissions] = useState([]);
   const [selectedSubIds, setSelectedSubIds] = useState(new Set());
   const [users, setUsers] = useState([]);
@@ -174,7 +175,7 @@ export function AdminDashboardPage() {
     try {
       const [ovRes, oppRes, subRes, usrRes, reqRes, catRes, srcRes, logRes] = await Promise.all([
         adminService.overview(),
-        adminService.opportunities({ search: oppSearch, limit: 50 }),
+        adminService.opportunities({ search: oppSearch, publication_status: oppStatusFilter, limit: 100 }),
         adminService.submissions({ limit: 50 }),
         adminService.users({
           search: userSearch,
@@ -890,6 +891,30 @@ export function AdminDashboardPage() {
                     <Plus size={15} /> New Opportunity
                   </button>
                 </div>
+              </div>
+
+              <div className="pill-row" style={{ marginBottom: '1rem' }}>
+                {[
+                  { key: '', label: 'All Records' },
+                  { key: 'published', label: 'Published' },
+                  { key: 'archived', label: 'Archived / Expired Records' },
+                  { key: 'draft', label: 'Draft' },
+                ].map((st) => (
+                  <button
+                    key={st.key || 'all'}
+                    type="button"
+                    className={`pill-btn ${oppStatusFilter === st.key ? 'active' : ''}`}
+                    onClick={() => {
+                      setOppStatusFilter(st.key);
+                      adminService
+                        .opportunities({ search: oppSearch, publication_status: st.key, limit: 100 })
+                        .then((r) => setOpportunities(r.data || []))
+                        .catch(() => {});
+                    }}
+                  >
+                    {st.label}
+                  </button>
+                ))}
               </div>
 
               <div className="table-wrap">
