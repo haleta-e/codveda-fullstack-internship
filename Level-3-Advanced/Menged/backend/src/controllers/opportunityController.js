@@ -3,7 +3,7 @@ const userQueries = require('../queries/userQueries');
 const notificationService = require('../services/notificationService');
 const cache = require('../utils/cache');
 const { scoreOpportunityForProfile } = require('../utils/matching');
-const { isValidId, normalizeStringArray, validateOpportunityPayload } = require('../utils/validators');
+const { isValidId, normalizeDeadlineInput, normalizeStringArray, validateOpportunityPayload } = require('../utils/validators');
 
 /**
  * Lists published opportunities with filters, sorting, pagination, and personalized student matching.
@@ -182,7 +182,7 @@ const createOpportunity = async (req, res, next) => {
       required_skills: normalizeStringArray(req.body.required_skills),
       work_arrangement: req.body.work_arrangement || 'Unspecified',
       location: req.body.location?.trim() || null,
-      deadline: req.body.deadline || null,
+      deadline: normalizeDeadlineInput(req.body.deadline),
       application_instructions: req.body.application_instructions?.trim() || null,
       source_url: req.body.source_url?.trim() || null,
       application_url: req.body.application_url?.trim() || null,
@@ -272,7 +272,7 @@ const updateOpportunity = async (req, res, next) => {
         req.body.required_skills !== undefined ? normalizeStringArray(req.body.required_skills) : undefined,
       work_arrangement: req.body.work_arrangement,
       location: req.body.location !== undefined ? req.body.location?.trim() || null : undefined,
-      deadline: req.body.deadline !== undefined ? req.body.deadline || null : undefined,
+      deadline: req.body.deadline !== undefined ? normalizeDeadlineInput(req.body.deadline) : undefined,
       application_instructions:
         req.body.application_instructions !== undefined
           ? req.body.application_instructions?.trim() || null

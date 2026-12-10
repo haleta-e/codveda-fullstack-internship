@@ -4,6 +4,7 @@ const notificationService = require('../services/notificationService');
 const {
   isValidId,
   isValidEmail,
+  normalizeDeadlineInput,
   normalizeStringArray,
   validateOpportunityPayload,
 } = require('../utils/validators');
@@ -63,7 +64,7 @@ const createSubmissionHandler = async (req, res, next, originOverride = null) =>
       required_skills: normalizeStringArray(req.body.required_skills),
       work_arrangement: req.body.work_arrangement || 'Unspecified',
       location: req.body.location?.trim() || null,
-      deadline: req.body.deadline || null,
+      deadline: normalizeDeadlineInput(req.body.deadline),
       application_instructions: req.body.application_instructions?.trim() || null,
       source_url: req.body.source_url?.trim() || null,
       application_url: req.body.application_url?.trim() || null,
@@ -162,7 +163,7 @@ const editMyPendingSubmission = async (req, res, next) => {
         req.body.required_skills !== undefined ? normalizeStringArray(req.body.required_skills) : undefined,
       work_arrangement: req.body.work_arrangement,
       location: req.body.location?.trim(),
-      deadline: req.body.deadline,
+      deadline: req.body.deadline !== undefined ? normalizeDeadlineInput(req.body.deadline) : undefined,
       application_instructions: req.body.application_instructions?.trim(),
       source_url: req.body.source_url?.trim(),
       application_url: req.body.application_url?.trim(),

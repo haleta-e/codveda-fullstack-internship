@@ -329,10 +329,12 @@ export function SubmissionsPage() {
               <div className="form-group">
                 <label className="form-label">Deadline</label>
                 <input
-                  type="date"
+                  type="text"
+                  list="deadline-presets"
                   className="form-input"
                   value={editingSub.deadline ? String(editingSub.deadline).slice(0, 10) : ''}
                   onChange={(e) => setEditingSub((p) => ({ ...p, deadline: e.target.value }))}
+                  placeholder="YYYY-MM-DD, Rolling, or Not specified"
                 />
               </div>
             </div>

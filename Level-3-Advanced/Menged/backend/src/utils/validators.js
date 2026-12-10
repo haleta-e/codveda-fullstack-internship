@@ -124,9 +124,10 @@ const validateOpportunityPayload = (data, { isSubmission = false, isPartial = fa
     }
   }
 
-  if (data.deadline !== undefined && data.deadline !== null && data.deadline !== '') {
-    if (!isValidDate(data.deadline)) {
-      errors.push('Deadline must be a valid date in YYYY-MM-DD format.');
+  if (data.deadline !== undefined && data.deadline !== null && String(data.deadline).trim() !== '') {
+    const raw = String(data.deadline).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(raw) && !isValidDate(raw)) {
+      errors.push('Deadline must be a valid calendar date in YYYY-MM-DD format.');
     }
   }
 
@@ -159,6 +160,14 @@ const validateOpportunityPayload = (data, { isSubmission = false, isPartial = fa
   return errors;
 };
 
+const normalizeDeadlineInput = (raw) => {
+  if (raw === undefined || raw === null) return null;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return null;
+  if (isValidDate(trimmed)) return trimmed.slice(0, 10);
+  return null;
+};
+
 module.exports = {
   VALID_ROLES,
   VALID_WORK_ARRANGEMENTS,
@@ -168,6 +177,7 @@ module.exports = {
   isValidId,
   isValidUrl,
   isValidDate,
+  normalizeDeadlineInput,
   isValidEmail,
   normalizeStringArray,
   validateOpportunityPayload,

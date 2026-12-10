@@ -114,7 +114,19 @@ export function SuggestOpportunityForm({ categories = [], onSuccess }) {
         </div>
         <div className="form-group">
           <label className="form-label">Application Deadline</label>
-          <input type="date" name="deadline" className="form-input" value={form.deadline} onChange={handleChange} />
+          <input
+            type="text"
+            name="deadline"
+            list="deadline-presets"
+            className="form-input"
+            value={form.deadline}
+            onChange={handleChange}
+            placeholder="YYYY-MM-DD, Rolling, or Not specified"
+          />
+          <datalist id="deadline-presets">
+            <option value="Rolling" />
+            <option value="Not specified" />
+          </datalist>
         </div>
       </div>
 

@@ -1195,7 +1195,18 @@ export function AdminDashboardPage() {
             </div>
             <div className="form-group">
               <label className="form-label">Deadline</label>
-              <input type="date" className="form-input" value={oppForm.deadline} onChange={(e) => setOppForm((p) => ({ ...p, deadline: e.target.value }))} />
+              <input
+                type="text"
+                list="admin-deadline-presets"
+                className="form-input"
+                value={oppForm.deadline}
+                onChange={(e) => setOppForm((p) => ({ ...p, deadline: e.target.value }))}
+                placeholder="YYYY-MM-DD, Rolling, or Not specified"
+              />
+              <datalist id="admin-deadline-presets">
+                <option value="Rolling" />
+                <option value="Not specified" />
+              </datalist>
             </div>
           </div>
           <div className="grid-2">
@@ -1280,7 +1291,14 @@ export function AdminDashboardPage() {
               </div>
               <div className="form-group">
                 <label className="form-label">Deadline</label>
-                <input type="date" className="form-input" value={editingOpp.deadline ? String(editingOpp.deadline).slice(0, 10) : ''} onChange={(e) => setEditingOpp((p) => ({ ...p, deadline: e.target.value }))} />
+                <input
+                  type="text"
+                  list="admin-deadline-presets"
+                  className="form-input"
+                  value={editingOpp.deadline ? String(editingOpp.deadline).slice(0, 10) : ''}
+                  onChange={(e) => setEditingOpp((p) => ({ ...p, deadline: e.target.value }))}
+                  placeholder="YYYY-MM-DD, Rolling, or Not specified"
+                />
               </div>
             </div>
             <div className="grid-2">
