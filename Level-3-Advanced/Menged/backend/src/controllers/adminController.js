@@ -4,7 +4,14 @@ const submissionQueries = require('../queries/submissionQueries');
 const requestQueries = require('../queries/requestQueries');
 const notificationService = require('../services/notificationService');
 const cache = require('../utils/cache');
-const { isValidId, VALID_ROLES, VALID_REQUEST_STATUSES } = require('../utils/validators');
+const {
+  isValidId,
+  normalizeDeadlineInput,
+  normalizeStringArray,
+  validateOpportunityPayload,
+  VALID_ROLES,
+  VALID_REQUEST_STATUSES,
+} = require('../utils/validators');
 
 /**
  * Admin Dashboard Overview metrics and chart datasets.
@@ -670,6 +677,93 @@ const decideRequest = async (req, res, next) => {
   }
 };
 
+const bulkCreateOpportunities = async (req, res, next) => {
+  try {
+    const items = req.body?.opportunities;
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: 'Provide a non-empty opportunities array.',
+      });
+    }
+    if (items.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: 'You can import up to 100 opportunities per batch.',
+      });
+    }
+
+    const created = [];
+    const errors = [];
+
+    for (let idx = 0; idx < items.length; idx += 1) {
+      const raw = items[idx] || {};
+      const itemErrors = validateOpportunityPayload(raw);
+      if (itemErrors.length > 0) {
+        errors.push({ index: idx + 1, title: raw.title || `Row ${idx + 1}`, errors: itemErrors });
+        continue;
+      }
+
+      const category = await opportunityQueries.resolveCategory({
+        category_id: raw.category_id,
+        type: raw.type,
+      });
+      if (!category) {
+        errors.push({
+          index: idx + 1,
+          title: raw.title || `Row ${idx + 1}`,
+          errors: ['Invalid or inactive category/type.'],
+        });
+        continue;
+      }
+
+      const opp = await opportunityQueries.createOpportunity({
+        title: String(raw.title).trim(),
+        organization: String(raw.organization).trim(),
+        organization_logo: raw.organization_logo?.trim() || null,
+        category_id: category.id,
+        type: category.name,
+        field: raw.field?.trim() || null,
+        description: String(raw.description).trim(),
+        eligibility: raw.eligibility?.trim() || null,
+        education_requirements: raw.education_requirements?.trim() || null,
+        required_skills: normalizeStringArray(raw.required_skills),
+        work_arrangement: raw.work_arrangement || 'Unspecified',
+        location: raw.location?.trim() || null,
+        deadline: normalizeDeadlineInput(raw.deadline),
+        application_instructions: raw.application_instructions?.trim() || null,
+        source_url: raw.source_url?.trim() || raw.application_url?.trim() || null,
+        application_url: raw.application_url?.trim() || null,
+        is_featured: Boolean(raw.is_featured),
+        publication_status: raw.publication_status || 'published',
+        source_type: 'admin',
+        created_by: req.user.id,
+      });
+      created.push(opp);
+    }
+
+    if (created.length > 0) {
+      cache.invalidatePrefix('opp:');
+      adminQueries
+        .logAdminActivity({
+          adminId: req.user.id,
+          action: 'bulk_create_opportunities',
+          targetType: 'opportunity',
+          details: `Bulk published ${created.length} opportunities (${errors.length} skipped)`,
+        })
+        .catch(() => {});
+    }
+
+    res.status(created.length > 0 ? 201 : 400).json({
+      success: created.length > 0,
+      message: `Published ${created.length} opportunity(ies)${errors.length ? `, ${errors.length} failed validation` : ''}.`,
+      data: { createdCount: created.length, failedCount: errors.length, created, errors },
+    });
+  } catch (err) {
+    next(err);
+  }
+};
+
 const getActivityLogs = async (req, res, next) => {
   try {
     const result = await adminQueries.listAdminActivityLogs(req.query);
@@ -687,6 +781,7 @@ const getActivityLogs = async (req, res, next) => {
 module.exports = {
   getOverview,
   listOpportunitiesForAdmin,
+  bulkCreateOpportunities,
   archiveExpired,
   listSubmissions,
   approveSubmission,

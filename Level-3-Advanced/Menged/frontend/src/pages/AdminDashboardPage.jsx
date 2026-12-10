@@ -61,6 +61,54 @@ const EMPTY_OPP_FORM = {
   is_featured: false,
 };
 
+const EMPTY_BULK_ROW = () => ({
+  title: '',
+  organization: '',
+  type: 'Internships',
+  field: 'Software Engineering',
+  work_arrangement: 'Hybrid',
+  location: 'Addis Ababa / Remote',
+  deadline: 'Rolling',
+  required_skills: '',
+  application_url: '',
+  description: '',
+});
+
+const parseCsvRows = (csvText) => {
+  const lines = csvText.split(/\r?\n/).filter((l) => l.trim());
+  if (lines.length < 2) return [];
+  const splitLine = (line) => {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i += 1) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i += 1;
+      } else if (ch === '"') {
+        inQuotes = !inQuotes;
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  };
+  const headers = splitLine(lines[0]).map((h) => h.toLowerCase());
+  return lines.slice(1).map((line) => {
+    const vals = splitLine(line);
+    const obj = {};
+    headers.forEach((h, i) => {
+      obj[h] = vals[i] || '';
+    });
+    return obj;
+  });
+};
+
 export function AdminDashboardPage() {
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -94,6 +142,12 @@ export function AdminDashboardPage() {
   const [userActionModal, setUserActionModal] = useState(null);
   const [userCriteria, setUserCriteria] = useState('Duplicate Account');
   const [userActionReason, setUserActionReason] = useState('');
+
+  const [bulkOppOpen, setBulkOppOpen] = useState(false);
+  const [bulkMode, setBulkMode] = useState('rows');
+  const [bulkRows, setBulkRows] = useState(() => [EMPTY_BULK_ROW(), EMPTY_BULK_ROW(), EMPTY_BULK_ROW()]);
+  const [bulkText, setBulkText] = useState('');
+  const [bulkSubmitting, setBulkSubmitting] = useState(false);
 
   // Modal states so lists remain spacious and un-compacted
   const [createOppOpen, setCreateOppOpen] = useState(false);
@@ -156,6 +210,80 @@ export function AdminDashboardPage() {
   useEffect(() => {
     loadAllAdminData();
   }, []);
+
+  const handleBulkCreateOpportunities = async (e) => {
+    e.preventDefault();
+    let payloadItems = [];
+
+    if (bulkMode === 'rows') {
+      payloadItems = bulkRows.filter((r) => r.title.trim() || r.organization.trim() || r.description.trim());
+      if (payloadItems.length === 0) {
+        showToast('Fill in at least one opportunity row.', 'warning');
+        return;
+      }
+    } else {
+      const trimmed = bulkText.trim();
+      if (!trimmed) {
+        showToast('Paste CSV or JSON data (or upload a file) first.', 'warning');
+        return;
+      }
+      try {
+        if (trimmed.startsWith('[')) {
+          payloadItems = JSON.parse(trimmed);
+        } else {
+          payloadItems = parseCsvRows(trimmed);
+        }
+      } catch {
+        showToast('Invalid JSON/CSV format. Please check your input.', 'error');
+        return;
+      }
+      if (!Array.isArray(payloadItems) || payloadItems.length === 0) {
+        showToast('No opportunities parsed from input.', 'warning');
+        return;
+      }
+    }
+
+    setBulkSubmitting(true);
+    try {
+      const res = await adminService.bulkCreateOpportunities(payloadItems);
+      showToast(res.message);
+      if (res.data?.failedCount > 0 && res.data?.errors?.length) {
+        const firstErr = res.data.errors[0];
+        showToast(`Row ${firstErr.index} (${firstErr.title}): ${firstErr.errors.join(' ')}`, 'warning');
+      }
+      if (res.data?.createdCount > 0) {
+        setBulkOppOpen(false);
+        setBulkRows([EMPTY_BULK_ROW(), EMPTY_BULK_ROW(), EMPTY_BULK_ROW()]);
+        setBulkText('');
+        loadAllAdminData();
+      }
+    } catch (err) {
+      showToast(err.message || 'Bulk publish failed.', 'error');
+    } finally {
+      setBulkSubmitting(false);
+    }
+  };
+
+  const handleBulkCsvFile = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    const text = await f.text();
+    setBulkText(text);
+    setBulkMode('import');
+  };
+
+  const handleDownloadCsvTemplate = () => {
+    const csv =
+      'title,organization,type,field,work_arrangement,location,deadline,required_skills,application_url,description\n' +
+      '"Frontend Engineering Intern","TechEthio","Internships","Software Engineering","Hybrid","Addis Ababa","Rolling","React, JavaScript, CSS","https://www.linkedin.com/jobs/","Build responsive web interfaces with our engineering team."\n';
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'menged-opportunities-template.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleCreateOpportunity = async (e) => {
     e.preventDefault();
@@ -715,6 +843,9 @@ export function AdminDashboardPage() {
                     onChange={(e) => setOppSearch(e.target.value)}
                   />
                   <button type="button" className="btn btn-outline btn-sm" onClick={loadAllAdminData}>Search</button>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setBulkOppOpen(true)}>
+                    <Plus size={15} /> Bulk Add Multiple
+                  </button>
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => setCreateOppOpen(true)}>
                     <Plus size={15} /> New Opportunity
                   </button>
@@ -1543,6 +1674,199 @@ export function AdminDashboardPage() {
             </div>
           </form>
         )}
+      </Modal>
+
+      {/* BULK ADD MULTIPLE OPPORTUNITIES MODAL */}
+      <Modal
+        isOpen={bulkOppOpen}
+        onClose={() => setBulkOppOpen(false)}
+        title="Bulk Add Opportunities Simultaneously"
+      >
+        <div className="pill-row" style={{ marginBottom: '1rem' }}>
+          <button
+            type="button"
+            className={`pill-btn ${bulkMode === 'rows' ? 'active' : ''}`}
+            onClick={() => setBulkMode('rows')}
+          >
+            Multi-Row Entry ({bulkRows.length} rows)
+          </button>
+          <button
+            type="button"
+            className={`pill-btn ${bulkMode === 'import' ? 'active' : ''}`}
+            onClick={() => setBulkMode('import')}
+          >
+            Paste CSV / JSON or Upload File
+          </button>
+        </div>
+
+        <form onSubmit={handleBulkCreateOpportunities}>
+          {bulkMode === 'rows' ? (
+            <>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem', maxHeight: '55vh', overflowY: 'auto', paddingRight: '0.25rem', marginBottom: '0.85rem' }}>
+                {bulkRows.map((row, idx) => (
+                  <div key={idx} className="card" style={{ padding: '0.85rem', background: 'var(--bg-subtle)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <strong style={{ fontSize: '0.86rem' }}>Opportunity #{idx + 1}</strong>
+                      {bulkRows.length > 1 && (
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => setBulkRows((prev) => prev.filter((_, i) => i !== idx))}
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid-2" style={{ gap: '0.5rem' }}>
+                      <input
+                        className="form-input"
+                        placeholder="Title *"
+                        value={row.title}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, title: e.target.value } : r)))
+                        }
+                      />
+                      <input
+                        className="form-input"
+                        placeholder="Organization *"
+                        value={row.organization}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, organization: e.target.value } : r)))
+                        }
+                      />
+                      <select
+                        className="form-select"
+                        value={row.type}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, type: e.target.value } : r)))
+                        }
+                      >
+                        {categories.map((c) => (
+                          <option key={c.id} value={c.name}>{c.name}</option>
+                        ))}
+                      </select>
+                      <input
+                        className="form-input"
+                        placeholder="Field (e.g. Software Engineering)"
+                        value={row.field}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, field: e.target.value } : r)))
+                        }
+                      />
+                      <select
+                        className="form-select"
+                        value={row.work_arrangement}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, work_arrangement: e.target.value } : r)))
+                        }
+                      >
+                        <option value="Hybrid">Hybrid</option>
+                        <option value="Remote">Remote</option>
+                        <option value="On-site">On-site</option>
+                        <option value="Unspecified">Unspecified</option>
+                      </select>
+                      <input
+                        className="form-input"
+                        placeholder="Location (e.g. Addis Ababa / Remote)"
+                        value={row.location}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, location: e.target.value } : r)))
+                        }
+                      />
+                      <input
+                        className="form-input"
+                        placeholder="Deadline (YYYY-MM-DD or Rolling)"
+                        value={row.deadline}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, deadline: e.target.value } : r)))
+                        }
+                      />
+                      <input
+                        type="url"
+                        className="form-input"
+                        placeholder="Application URL (https://...)"
+                        value={row.application_url}
+                        onChange={(e) =>
+                          setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, application_url: e.target.value } : r)))
+                        }
+                      />
+                    </div>
+                    <input
+                      className="form-input"
+                      style={{ marginTop: '0.5rem' }}
+                      placeholder="Required Skills (comma-separated, e.g. React, Node.js, SQL)"
+                      value={row.required_skills}
+                      onChange={(e) =>
+                        setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, required_skills: e.target.value } : r)))
+                      }
+                    />
+                    <textarea
+                      rows={2}
+                      className="form-textarea"
+                      style={{ marginTop: '0.5rem' }}
+                      placeholder="Description *"
+                      value={row.description}
+                      onChange={(e) =>
+                        setBulkRows((prev) => prev.map((r, i) => (i === idx ? { ...r, description: e.target.value } : r)))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => setBulkRows((prev) => [...prev, EMPTY_BULK_ROW()])}
+                >
+                  + Add Row
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() =>
+                    setBulkRows((prev) => [
+                      ...prev,
+                      EMPTY_BULK_ROW(),
+                      EMPTY_BULK_ROW(),
+                      EMPTY_BULK_ROW(),
+                      EMPTY_BULK_ROW(),
+                      EMPTY_BULK_ROW(),
+                    ])
+                  }
+                >
+                  + Add 5 Rows
+                </button>
+              </div>
+            </>
+          ) : (
+            <div style={{ marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.65rem' }}>
+                <input type="file" accept=".csv,.json,.txt" onChange={handleBulkCsvFile} />
+                <button type="button" className="btn btn-outline btn-sm" onClick={handleDownloadCsvTemplate}>
+                  Download CSV Template
+                </button>
+              </div>
+              <textarea
+                rows={8}
+                className="form-textarea"
+                value={bulkText}
+                onChange={(e) => setBulkText(e.target.value)}
+                placeholder={'Paste CSV (with header row) or JSON array of opportunities here...'}
+              />
+            </div>
+          )}
+
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.5rem' }}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setBulkOppOpen(false)}>
+              Cancel
+            </button>
+            <button type="submit" className="btn btn-primary btn-sm" disabled={bulkSubmitting}>
+              {bulkSubmitting ? 'Publishing...' : 'Publish All Opportunities'}
+            </button>
+          </div>
+        </form>
       </Modal>
     </div>
   );

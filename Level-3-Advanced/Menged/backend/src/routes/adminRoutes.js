@@ -12,6 +12,7 @@ router.get('/overview', adminController.getOverview);
 
 // Opportunity management
 router.get('/opportunities', adminController.listOpportunitiesForAdmin);
+router.post('/opportunities/bulk', adminController.bulkCreateOpportunities);
 router.post('/opportunities/archive-expired', adminController.archiveExpired);
 
 // Submission review & bulk actions

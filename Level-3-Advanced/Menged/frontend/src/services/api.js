@@ -109,6 +109,8 @@ export const requestService = {
 export const adminService = {
   overview: () => request('/admin/overview'),
   opportunities: (params) => request(`/admin/opportunities${buildQueryString(params)}`),
+  bulkCreateOpportunities: (opportunities) =>
+    request('/admin/opportunities/bulk', { method: 'POST', body: { opportunities } }),
   archiveExpired: () => request('/admin/opportunities/archive-expired', { method: 'POST' }),
   submissions: (params) => request(`/admin/submissions${buildQueryString(params)}`),
   approveSubmission: (id, body = {}) =>
