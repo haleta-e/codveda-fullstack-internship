@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -18,6 +19,8 @@ import {
   Moon,
   Sun,
   LogOut,
+  PanelLeftOpen,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -60,6 +63,7 @@ export function SidebarRail() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   if (!user) return null;
 
@@ -79,65 +83,102 @@ export function SidebarRail() {
   };
 
   return (
-    <aside className="sidebar-rail" aria-label="Workspace Quick Navigation">
-      <div className="sidebar-rail-brand" title="Menged Workspace">
-        <img src="/assets/logo.png" alt="Menged" className="sidebar-rail-logo" />
-      </div>
+    <>
+      <button
+        type="button"
+        className="sidebar-rail-toggle"
+        onClick={() => setDrawerOpen((o) => !o)}
+        aria-label={drawerOpen ? 'Close workspace menu' : 'Open workspace menu'}
+        title="Workspace Menu"
+      >
+        {drawerOpen ? <X size={19} /> : <PanelLeftOpen size={19} />}
+      </button>
 
-      <nav className="sidebar-rail-nav">
-        {links.map((item) => {
-          const Icon = item.icon;
-          if (user.role === 'admin' && item.tab) {
-            const active = location.pathname === '/admin' && currentAdminTab === item.tab;
+      {drawerOpen && (
+        <div
+          className="sidebar-rail-backdrop"
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={`sidebar-rail ${drawerOpen ? 'drawer-open' : ''}`}
+        aria-label="Workspace Quick Navigation"
+      >
+        <div className="sidebar-rail-brand" title="Menged Workspace">
+          <img src="/assets/logo.png" alt="Menged" className="sidebar-rail-logo" />
+        </div>
+
+        <nav className="sidebar-rail-nav">
+          {links.map((item) => {
+            const Icon = item.icon;
+            if (user.role === 'admin' && item.tab) {
+              const active = location.pathname === '/admin' && currentAdminTab === item.tab;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`sidebar-rail-item ${active ? 'active' : ''}`}
+                  aria-label={item.label}
+                >
+                  <Icon size={19} />
+                  <span className="sidebar-rail-tooltip">{item.label}</span>
+                  <span className="sidebar-rail-drawer-label">{item.label}</span>
+                </NavLink>
+              );
+            }
             return (
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`sidebar-rail-item ${active ? 'active' : ''}`}
+                onClick={() => setDrawerOpen(false)}
+                className={({ isActive }) => `sidebar-rail-item ${isActive ? 'active' : ''}`}
                 aria-label={item.label}
               >
                 <Icon size={19} />
                 <span className="sidebar-rail-tooltip">{item.label}</span>
+                <span className="sidebar-rail-drawer-label">{item.label}</span>
               </NavLink>
             );
-          }
-          return (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) => `sidebar-rail-item ${isActive ? 'active' : ''}`}
-              aria-label={item.label}
-            >
-              <Icon size={19} />
-              <span className="sidebar-rail-tooltip">{item.label}</span>
-            </NavLink>
-          );
-        })}
-      </nav>
+          })}
+        </nav>
 
-      <div className="sidebar-rail-footer">
-        <button
-          type="button"
-          className="sidebar-rail-item"
-          onClick={toggleTheme}
-          aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-        >
-          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          <span className="sidebar-rail-tooltip">
-            {theme === 'light' ? 'Night Mode' : 'Light Mode'}
-          </span>
-        </button>
+        <div className="sidebar-rail-footer">
+          <button
+            type="button"
+            className="sidebar-rail-item"
+            onClick={() => {
+              toggleTheme();
+              setDrawerOpen(false);
+            }}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+          >
+            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            <span className="sidebar-rail-tooltip">
+              {theme === 'light' ? 'Night Mode' : 'Light Mode'}
+            </span>
+            <span className="sidebar-rail-drawer-label">
+              {theme === 'light' ? 'Night Mode' : 'Light Mode'}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          className="sidebar-rail-item"
-          onClick={handleLogout}
-          aria-label="Logout"
-        >
-          <LogOut size={18} />
-          <span className="sidebar-rail-tooltip">Logout</span>
-        </button>
-      </div>
-    </aside>
+          <button
+            type="button"
+            className="sidebar-rail-item"
+            onClick={() => {
+              setDrawerOpen(false);
+              handleLogout();
+            }}
+            aria-label="Logout"
+          >
+            <LogOut size={18} />
+            <span className="sidebar-rail-tooltip">Logout</span>
+            <span className="sidebar-rail-drawer-label">Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
   );
 }

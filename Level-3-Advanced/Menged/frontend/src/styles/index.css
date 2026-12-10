@@ -699,6 +699,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   justify-content: space-between;
   padding: 0.75rem 0;
   z-index: 950;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebar-rail::-webkit-scrollbar {
+  display: none;
 }
 
 .sidebar-rail-brand {
@@ -791,11 +797,86 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding-left: 5.25rem;
 }
 
+.sidebar-rail-toggle,
+.sidebar-rail-backdrop,
+.sidebar-rail-drawer-label {
+  display: none;
+}
+
 @media (max-width: 1024px) {
-  .sidebar-rail {
-    display: none;
-  }
   .workspace-with-rail {
     padding-left: 0;
+  }
+
+  .sidebar-rail-toggle {
+    position: fixed;
+    left: 0.75rem;
+    bottom: 1.75rem;
+    z-index: 960;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: linear-gradient(180deg, #0b1b34 0%, #064e3b 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(6, 78, 59, 0.35);
+  }
+
+  .sidebar-rail-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 955;
+  }
+
+  .sidebar-rail {
+    transform: translateX(-140%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    width: 230px;
+    border-radius: 18px;
+    align-items: stretch;
+    padding: 0.85rem 0.75rem;
+    z-index: 965;
+  }
+
+  .sidebar-rail.drawer-open {
+    transform: translateX(0);
+  }
+
+  .sidebar-rail-brand {
+    margin: 0 auto 0.5rem;
+  }
+
+  .sidebar-rail-nav,
+  .sidebar-rail-footer {
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .sidebar-rail-item {
+    width: 100%;
+    height: auto;
+    border-radius: 10px;
+    padding: 0.55rem 0.75rem;
+    justify-content: flex-start;
+    gap: 0.65rem;
+  }
+
+  .sidebar-rail-item.active::after,
+  .sidebar-rail-tooltip {
+    display: none;
+  }
+
+  .sidebar-rail-drawer-label {
+    display: inline;
+    font-size: 0.88rem;
+    font-weight: 600;
+    white-space: nowrap;
   }
 }
